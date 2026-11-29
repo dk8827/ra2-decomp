@@ -17194,6 +17194,7 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 // SYNTHETIC: GAMEMD 0x007AC630
 // ??_GCreateGameDialogControl@@UAEPAXI@Z
 
+// FUNCTION: GAMEMD 0x00789B60
 bool __fastcall FUN_00789B60(void)
 {
 	Wstring password;
@@ -17237,10 +17238,9 @@ bool __fastcall FUN_00789B60(void)
 	}
 	channel.reserved += g_CurrentLobby;
 	Leave_Channel(0xC0, false);
-	MultiplayerGameMode * mode = First_Game_Mode();
-	Session.MPGameMode = mode;
-	Session.Options.MPModeIndex = mode->MPModeIndex;
-	mode->vt_entry_20();
+	Session.MPGameMode = First_Game_Mode();
+	Session.Options.MPModeIndex = Session.MPGameMode->MPModeIndex;
+	Session.MPGameMode->vt_entry_20();
 	Set_Scenario_Info_From_Index(0);
 	FUN_005C6120(&Session.Players);
 	FUN_005E8B40();
@@ -17252,10 +17252,10 @@ bool __fastcall FUN_00789B60(void)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) profile = FUN_00778A20(&g_NickName);
-	else profile = DAT_00B75E48;
+	else profile = DAT_00B75E48.Get();
 	if (profile.Get()) {
-		Session.FUN_0069B760(profile.Get()->Country, false);
-		Session.FUN_0069B7E0(profile.Get()->Field20, false);
+		Session.FUN_0069B760(profile->Country, false);
+		Session.FUN_0069B7E0(profile->Field20, false);
 	}
 	Session.Start = -1;
 	Session.InitialStart = -2;
