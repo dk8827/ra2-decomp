@@ -114,8 +114,6 @@ unsigned Detail::GetMinFrameRate(void)
 #include "kamikaze.h"
 #include "radsite.h"
 
-#include "lightstorm.h"
-#include "chronoscreen.h"
 bool FUN_0053A120(void);
 
 #include "lightstorm.h"

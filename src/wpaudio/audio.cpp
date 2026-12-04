@@ -45,7 +45,6 @@ extern PKey FastKey;
 extern AudioSystemMaster * AudioSystemDSD;
 
 #include "audbag.h"
-#include "lightstorm.h"
 #include "chronoscreen.h"
 void Call_Back(void);
 
