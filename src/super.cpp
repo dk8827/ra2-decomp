@@ -44,7 +44,9 @@
 
 extern Cell DAT_00B0C038[9];
 extern wchar_t DAT_00887734[];
-extern int CurrentSWType;
+int CurrentSWType;
+
+bool FUN_0053B400(void);
 
 // SYNTHETIC: GAMEMD 0x006CABF0 SYMBOL
 // _$E2
@@ -285,7 +287,7 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 		if (player) LightningStorm::PrintMessage();
 		return(false);
 	}
-	if (Class->Type == SUPER_PSYCHIC_DOMINATOR && PsyDom::Active()) {
+	if (Class->Type == SUPER_PSYCHIC_DOMINATOR && FUN_0053B400()) {
 		if (player) PsyDom::PrintMessage();
 		return(false);
 	}
@@ -563,7 +565,7 @@ char SuperClass::CanFire(void) const
 #include "velocity.h"
 #include "voc.h"
 
-namespace Unsorted { extern int MuteSWLaunches; }
+namespace Unsorted { int MuteSWLaunches; }
 int __fastcall FUN_00753250(char const * name);
 void __fastcall FUN_0053AE50(HouseClass * owner, Cell cell);
 int __fastcall Create_Paradrop_Planes(HouseClass * house, int air, int number, MissionType mission, AbstractClass * tarcom, AbstractClass * navcom, int passenger, int passengers);

@@ -353,8 +353,6 @@ void RadarClass::Init_IO(void)
 extern void * RadarFrameShape;
 extern bool DAT_00B04964;
 extern bool DAT_00B049CC;
-extern ShapeButtonClass DAT_00B0B3A0;
-extern ShapeButtonClass DAT_00B07DF8;
 
 // FUNCTION: GAMEMD 0x00653100
 void RadarClass::Draw_It(bool forced)
@@ -455,8 +453,8 @@ void RadarClass::Draw_It(bool forced)
 
 	if (FullRedraw) {
 		FullRedraw = false;
-		DAT_00B0B3A0.Draw_Me(true);
-		DAT_00B07DF8.Draw_Me(true);
+		SidebarClass::Repair.Draw_Me(true);
+		SidebarClass::Power.Draw_Me(true);
 	}
 
 	if (DAT_00B049CC) {
@@ -1816,7 +1814,7 @@ void RadarClass::Redraw_Radar(bool complete)
 
 void Flush_Speech(void);
 void FUN_00752480(int index, int position, int flags);
-void Add_Speech_Hold(void);
+int Add_Speech_Hold(void);
 bool Is_Speech_Finished(int index);
 void AudioStreamerFadeOutAllStreams(void);
 int AudioStreamerAllFaded(void);
@@ -1970,7 +1968,7 @@ void RadarClass::Update_Transmission(void)
 	}
 }
 
-void FUN_007529E0(void);
+int FUN_007529E0(void);
 void Movie_Audio_Resume(void);
 void __fastcall Hold_Scenario(int seconds);
 void Release_Scenario(void);
@@ -2111,7 +2109,7 @@ static bool Is_Diplomacy_Control(int const (&controls)[8], int id)
 	return false;
 }
 // FUNCTION: GAMEMD 0x00657DA0
-LRESULT CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int handled = UI::StandardWndProc(dialog, message, wparam, lparam);
 	if (handled) {
@@ -2357,7 +2355,7 @@ void RadarClass::Update_Diplomacy_Rows(HWND dialog)
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
-	HWND __fastcall BeginDialog(int resource, WNDPROC proc, int param);
+	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
 }

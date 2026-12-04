@@ -13,6 +13,8 @@
 #include "audlevel.h"
 #include "theme.h"
 
+bool FUN_0053BAD0(void);
+
 // SYNTHETIC: GAMEMD 0x00406920 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00406950 SYMBOL
@@ -69,7 +71,7 @@ void Aux_Stream_Init(void);
 void Aux_Stream_Shutdown(void);
 void Aux_Stream_Pause(void);
 void Taunt_Resume(void);
-void Theme_Suspend(void);
+int Theme_Suspend(void);
 void Theme_Resume(void);
 void Process_Mouse_Unthreaded(void);
 void AudioLoseFocus(void);
@@ -264,7 +266,7 @@ void Audio_Stop_All(void)
 // FUNCTION: GAMEMD 0x00406F00
 void FUN_00406F00(void)
 {
-	if (!ChronoScreenEffect::Active()) {
+	if (!FUN_0053BAD0()) {
 		if (AudioMainDevice) {
 			AudioDevicePauseAllChannels(AudioMainDevice, 1);
 		}

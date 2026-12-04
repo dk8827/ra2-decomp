@@ -106,9 +106,9 @@ void Fill_Slots(void);
 void __fastcall DisplayGameopts(HWND window, int init);
 
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 
-bool __fastcall FUN_006951F0(char const * name, unsigned int length, char const * digest, bool official, bool flag);
+bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
 bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
 void FUN_0058BC20(void);
 
@@ -178,7 +178,6 @@ void Send_Slot_Names(void)
 }
 
 extern int DAT_007EEF2C;
-extern int DAT_007EEF44;
 
 // FUNCTION: GAMEMD 0x005DAFD0
 void Net2DisplayUsers(void)
@@ -1277,7 +1276,7 @@ bool Net2ReadyToGo(int load_game)
 
 	Ipx.Set_Timing(Ipx.Global_Response_Time() + 2 > 30 ? Ipx.Global_Response_Time() + 2 : 30, (unsigned int)-1, 1000);
 
-	if (FUN_006951F0(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, true) == true) {
+	if (Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, true) == true) {
 		DebugString("Found local scenario, file name is %d\n", Session.ScenarioFileName);
 
 		memset(&packet, 0, sizeof(packet));
@@ -1469,7 +1468,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		case 0x540: {
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				Send_Chat_Message(window, DAT_007EEF44, DAT_007EEF2C);
+				Send_Chat_Message(window, ColorMe, DAT_007EEF2C);
 			}
 			return(0);
 		}
@@ -1751,7 +1750,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		case 0x540:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				Send_Chat_Message(window, DAT_007EEF44, DAT_007EEF2C);
+				Send_Chat_Message(window, ColorMe, DAT_007EEF2C);
 			}
 			break;
 
@@ -3101,7 +3100,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		case 0x540:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				Send_Chat_Message(window, DAT_007EEF44, DAT_007EEF2C);
+				Send_Chat_Message(window, ColorMe, DAT_007EEF2C);
 			}
 			return(0);
 

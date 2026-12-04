@@ -31,6 +31,12 @@ struct ChronoScreenEffect {
 	static bool Active(void);
 };
 
+bool FUN_0053B400(void);
+
+bool FUN_0053A110(void);
+
+bool FUN_0053BAD0(void);
+
 // SYNTHETIC: GAMEMD 0x00555B90 SYMBOL
 // _$E3
 // SYNTHETIC: GAMEMD 0x00555BB0 SYMBOL
@@ -95,7 +101,7 @@ LightConvertClass::LightConvertClass(PaletteClass const & artpalette, PaletteCla
 				NormalBlueTint = blue_tint;
 			}
 			Apply_Tint(NORMAL_LIGHT * Scen->IonLighting.RedTint / 100, NORMAL_LIGHT * Scen->IonLighting.GreenTint / 100, NORMAL_LIGHT * Scen->IonLighting.BlueTint / 100, true);
-		} else if (NukeFlash::IsFadingIn() || ChronoScreenEffect::Active()) {
+		} else if (FUN_0053A110() || FUN_0053BAD0()) {
 			if (red_tint == -1) {
 				NormalRedTint = NORMAL_LIGHT;
 				NormalGreenTint = NORMAL_LIGHT;
@@ -106,7 +112,7 @@ LightConvertClass::LightConvertClass(PaletteClass const & artpalette, PaletteCla
 				NormalBlueTint = blue_tint;
 			}
 			Apply_Tint(NORMAL_LIGHT * Scen->NukeLighting.RedTint / 100, NORMAL_LIGHT * Scen->NukeLighting.GreenTint / 100, NORMAL_LIGHT * Scen->NukeLighting.BlueTint / 100, true);
-		} else if (PsyDom::Active()) {
+		} else if (FUN_0053B400()) {
 			if (red_tint == -1) {
 				NormalRedTint = NORMAL_LIGHT;
 				NormalGreenTint = NORMAL_LIGHT;

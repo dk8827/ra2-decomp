@@ -60,6 +60,8 @@
 #include "color.hh"
 #include <cmath>
 
+bool SidebarClass::IsToBlitSidebar;
+
 // SYNTHETIC: GAMEMD 0x006A4A00 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x006A4A20 SYMBOL
@@ -247,7 +249,6 @@ void SidebarClass::FUN_006A5090(void)
 	}
 }
 
-namespace Unsorted { extern bool ArmageddonMode; }
 extern HouseClass * DAT_00AC1198;
 extern int DAT_00B0B4DC;
 extern int DAT_00B0B4E8;
@@ -327,7 +328,7 @@ void SidebarClass::Init_IO(void)
 	FUN_006A5090();
 	FUN_006A5130(false);
 
-	if (!Unsorted::ArmageddonMode) {
+	if (!Debug_Map) {
 		Repair.IsSticky = 1;
 		Repair.ID = 101;
 		Repair.X = DAT_00B0B4DC;
@@ -713,7 +714,7 @@ bool SidebarClass::FUN_006A6290(int control)
 // FUNCTION: GAMEMD 0x006A6300
 bool SidebarClass::Add(RTTIType type, int id)
 {
-	if (!Unsorted::ArmageddonMode) {
+	if (!Debug_Map) {
 		int previous = FUN_006ABD10();
 		int tab = GetObjectTabIdx(type, id, false);
 		if (Column[tab].Add(type, id)) {
@@ -844,7 +845,7 @@ void SidebarClass::Draw_It(bool complete)
 
 	complete = complete || IsToRedraw || IsForceCompleteRedraw;
 
-	if (IsSidebarActive && complete && !Unsorted::ArmageddonMode) {
+	if (IsSidebarActive && complete && !Debug_Map) {
 		if (IsForceCompleteRedraw) {
 			redrawn = true;
 
@@ -911,13 +912,12 @@ void SidebarClass::Draw_It(bool complete)
 	LogicalSurface = old;
 }
 
-namespace Unsorted { extern bool ScenarioStarted; }
 extern bool DAT_00B0B519;
 
 // FUNCTION: GAMEMD 0x006A70E0
 void SidebarClass::Blit_Sidebar(bool complete)
 {
-	if (IsSidebarActive && GameActive && Unsorted::ScenarioStarted) {
+	if (IsSidebarActive && GameActive && ScenarioActive) {
 
 		RECT crect;
 		GetClientRect(MainWindow, &crect);
@@ -1017,7 +1017,7 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 {
 	Point2D const sidebar_origin(SidebarRect.X, SidebarRect.Y);
 	Point2D relative = xy - Point2D(sidebar_origin.X, 0);
-	if (!Unsorted::ArmageddonMode) {
+	if (!Debug_Map) {
 		Activate(1);
 		for (int index = 0; index < STRIPS; index++) {
 			Column[index].AI(input, relative);
@@ -2896,17 +2896,17 @@ char const * SidebarClass::Help_Text(int id)
 	bool disabled = false;
 	if (id == 200) {
 		text = StringTable::LoadString("Tip:ScrollUp", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13cd);
-		disabled = !FUN_004E1470(&Waypoint);
+		disabled = !Waypoint.Is_Enabled();
 	} else if (id == 201) {
 		text = StringTable::LoadString("Tip:ScrollDown", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13d3);
-		disabled = !FUN_004E1470(&Upgrade);
+		disabled = !Upgrade.Is_Enabled();
 	} else if (id >= 203 && id < 207) {
 		int tab = id - 203;
 		if (tab == 0) text = StringTable::LoadString("Tip:Tab1", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13db);
 		else if (tab == 1) text = StringTable::LoadString("Tip:Tab2", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13dd);
 		else if (tab == 2) text = StringTable::LoadString("Tip:Tab3", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13df);
 		else if (tab == 3) text = StringTable::LoadString("Tip:Tab4", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13e1);
-		disabled = !FUN_004E1470(&TabButtons[tab]);
+		disabled = !TabButtons[tab].Is_Enabled();
 	} else {
 		int rows = Max_Visible();
 		if (id >= 1000 && id < 1000 + rows * 2) return (char const *)Column[ActiveTabIndex].Help_Text(id - 1000);

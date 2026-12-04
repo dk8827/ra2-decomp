@@ -85,7 +85,7 @@ void __fastcall FUN_0046D360(wchar_t * buffer, int seconds)
 
 bool __fastcall FUN_005E93F0(NodeNameType * slot);
 bool __fastcall Is_AI_Entry(NodeNameType * slot);
-extern bool DAT_0089E000[8];
+bool DAT_0089E000[8];
 
 // FUNCTION: GAMEMD 0x0046D400
 void __fastcall FUN_0046D400(int count)
@@ -547,8 +547,7 @@ extern bool DAT_0089E0A0;
 extern bool DAT_0089E0A1;
 extern bool DAT_0089E0A2;
 extern int DAT_007EEF2C;
-extern int DAT_007EEF44;
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
@@ -789,7 +788,7 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				case 0x540:
 					Limit_Name_Text((HWND)lparam);
 					if (HIWORD(wparam) == EN_MAXTEXT) {
-						_Send_Message(window, DAT_007EEF44, DAT_007EEF2C);
+						_Send_Message(window, ColorMe, DAT_007EEF2C);
 					}
 					break;
 
@@ -1146,14 +1145,14 @@ void __fastcall FUN_0046FB50(HWND dialog)
 	}
 }
 
-bool FUN_005DAF20(void);
+bool Net2Callback(void);
 bool WOL_Wait_Callback(void);
 
 // FUNCTION: GAMEMD 0x0046FBD0
 bool Campaign_Score_Service(void)
 {
 	if (Session.Type == GAME_IPX) {
-		return FUN_005DAF20();
+		return Net2Callback();
 	}
 	if (Session.Type == GAME_INTERNET) {
 		return WOL_Wait_Callback();
@@ -1168,8 +1167,6 @@ extern wchar_t DAT_0089E060[];
 BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall FUN_0072D300(int side);
 void FUN_0072D350(void);
-void __fastcall FUN_00543080(IPXManagerClass * ipx);
-void __fastcall FUN_00543090(IPXManagerClass * ipx);
 void Windows_Message_Handler(void);
 bool __fastcall Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
@@ -1199,7 +1196,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 	FUN_0072D300(Scen->PlayerSideIndex);
 	Darken_Surface(NULL, true);
 	if (Session.Type == GAME_INTERNET) {
-		FUN_00543080(&Ipx);
+		Ipx.Global_Channel_Clear_FieldC8();
 	}
 
 	HWND dialog = UI::BeginDialog(0xbc6, FUN_0046DFD0, 0);
@@ -1374,7 +1371,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 		Darken_Surface(NULL, true);
 	}
 	if (Session.Type == GAME_INTERNET) {
-		FUN_00543090(&Ipx);
+		Ipx.Global_Channel_Set_FieldC8();
 	}
 	FUN_0072D350();
 }

@@ -11,6 +11,7 @@
 #include "_surface.h"
 
 int Frame = 0;
+Surface * TileSurface;
 DSurface * SidebarSurface;
 Surface * VisibleSurface;
 Surface * HiddenSurface;
@@ -25,6 +26,22 @@ bool GameInFocus = false;
 SpecialDialogType SpecialDialog = SDLG_NONE;
 bool TacticalActive;
 bool UserInputLocked;
+
+bool Debug_Map = false;
+
+bool AllowVoice = true;
+
+bool ScenarioActive = false;
+
+int BuildLevel = 10;
+bool PlayerAborts;
+bool PlayerWins;
+bool PlayerLoses;
+bool PlayerRestarts;
+
+wchar_t DAT_00887734[] = L"";
+
+char DAT_00889F64[] = "";
 
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2

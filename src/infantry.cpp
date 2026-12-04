@@ -72,6 +72,10 @@
 #include "bench.hh"
 #include "cast.h"
 
+bool FUN_0053B400(void);
+
+bool FUN_0053A110(void);
+
 // SYNTHETIC: GAMEMD 0x00517840 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00517870 SYMBOL
@@ -101,7 +105,6 @@
 // SYNTHETIC: GAMEMD 0x00517A30 SYMBOL
 // _$E47
 
-extern int __fastcall FUN_0050C170(char const * name);
 
 // FUNCTION: GAMEMD 0x00517A50
 InfantryClass::InfantryClass(InfantryTypeClass const * type, HouseClass * house) :
@@ -530,9 +533,9 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 			int level;
 			if (IonStormClass::Is_Ion_Storm_Active()) {
 				level = Scen->IonLighting.LevelLight;
-			} else if (PsyDom::Active()) {
+			} else if (FUN_0053B400()) {
 				level = Scen->DominatorLighting.LevelLight;
-			} else if (NukeFlash::IsFadingIn()) {
+			} else if (FUN_0053A110()) {
 				level = Scen->NukeLighting.LevelLight;
 			} else {
 				level = Scen->NormalLighting.LevelLight;
@@ -2741,7 +2744,7 @@ void InfantryClass::Read_INI(CCINIClass & ini)
 		char buf[128];
 		ini.Get_String(INI_Name, entry, NULL, buf, sizeof(buf));
 
-		int inhouse = FUN_0050C170(strtok(buf, ","));
+		int inhouse = HouseClass::FindIndexByName(strtok(buf, ","));
 		if (inhouse != -1) {
 			HouseClass * inhousep = Houses[inhouse];
 			InfantryType classid = InfantryTypeClass::From_Name(strtok(NULL, ","));

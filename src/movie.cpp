@@ -62,7 +62,7 @@ extern AudioAttribs * AudioGroupAttribs1;
 extern AudioAttribs * AudioGroupAttribs2;
 
 void __cdecl FUN_004068E0(char const *, ...);
-void Theme_Suspend(void);
+int Theme_Suspend(void);
 void Audio_Pause_Channels(void);
 void __fastcall AudioSetPrimaryFormat(int, int, int);
 void AudioSetDeviceFormat(void);

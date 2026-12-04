@@ -127,9 +127,8 @@ public:
 };
 extern Point2D DAT_0089C848;
 extern Cell DAT_0089C818;
-extern int __fastcall FUN_0050C170(char const * name);
 extern TPoint3D<int> DAT_0089C870;
-SideType FUN_006A46D0(char const * name);
+#include "side.h"
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 #include "temporal.h"
 #include "airctype.h"
@@ -3213,7 +3212,7 @@ static inline void Replay_Anim(BuildingClass * building, BAnimType anim, bool da
 	}
 }
 
-namespace Unsorted { extern int MuteSWLaunches; extern bool ArmageddonMode; }
+namespace Unsorted { extern int MuteSWLaunches; }
 
 // FUNCTION: GAMEMD 0x00445F80
 void BuildingClass::Grand_Opening(bool captured)
@@ -3365,7 +3364,7 @@ void BuildingClass::Grand_Opening(bool captured)
 			CreateGap();
 		}
 
-		if (Class->FreeUnit != NULL && !ScenarioInit && !captured && !Unsorted::ArmageddonMode && (!House->Is_Human_Player() || PurchasePrice == 0 || PurchasePrice > Class->Raw_Cost())) {
+		if (Class->FreeUnit != NULL && !ScenarioInit && !captured && !Debug_Map && (!House->Is_Human_Player() || PurchasePrice == 0 || PurchasePrice > Class->Raw_Cost())) {
 			Cell cell = Adjacent_Cell(Center_Coord().As_Cell(), FACING_S);
 
 			bool placed = false;
@@ -4278,7 +4277,6 @@ bool BuildingClass::Can_Be_Undeployed(void)
 	return(false);
 }
 
-namespace Unsorted { extern bool MoveFeedback; }
 
 // FUNCTION: GAMEMD 0x00449C30
 int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
@@ -4464,10 +4462,10 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 						QueuedVoiceIndex = -1;
 						PlayingVoiceIndex = -1;
 						if (selected) {
-							bool feedback = Unsorted::MoveFeedback;
-							Unsorted::MoveFeedback = false;
+							bool feedback = AllowVoice;
+							AllowVoice = false;
 							unit->Select();
-							Unsorted::MoveFeedback = feedback;
+							AllowVoice = feedback;
 						}
 						for (i = 0; i < targetters.Count(); i++) targetters[i]->Assign_Target(unit);
 					} else {
@@ -4520,7 +4518,6 @@ void BuildingClass::FireLaser(Coord coords)
 	SupportingPrisms = 0;
 }
 
-namespace Unsorted { extern bool ArmageddonMode; }
 void __fastcall Remember_Radar_Event_Cell(Cell const & cell);
 
 // FUNCTION: GAMEMD 0x0044ACF0
@@ -5253,7 +5250,7 @@ bool BuildingClass::Revealed(HouseClass * house)
 bool BuildingClass::Enter_Idle_Mode(bool initial, bool)
 {
 	MissionType mission = MISSION_GUARD;
-	if (!initial || ScenarioInit || Unsorted::ArmageddonMode) {
+	if (!initial || ScenarioInit || Debug_Map) {
 		Begin_Mode(BSTATE_IDLE);
 		mission = MISSION_GUARD;
 	} else {
@@ -5956,7 +5953,7 @@ void BuildingClass::Read_INI(CCINIClass & ini)
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
 
-		int bhouse = FUN_0050C170(strtok(buf, ","));
+		int bhouse = HouseClass::FindIndexByName(strtok(buf, ","));
 		if (bhouse == -1) {
 			continue;
 		}
@@ -8395,7 +8392,7 @@ void BuildingClass::Draw_Radial_Indicator(DWORD which)
 }
 
 // SYNTHETIC: GAMEMD 0x00456970 SYMBOL
-// _$E302
+// _$E303
 
 
 // FUNCTION: GAMEMD 0x00456980
@@ -8912,7 +8909,7 @@ void BuildingClass::FUN_00458200(void)
 		}
 		HouseClass * civilian = NULL;
 		int count = Houses.Count();
-		SideType side = FUN_006A46D0("Civilian");
+		SideType side = SideClass::From_Name("Civilian");
 		for (int i = 0; i < count; i++) {
 			if (Houses[i]->Class->Side == side) {
 				civilian = Houses[i];

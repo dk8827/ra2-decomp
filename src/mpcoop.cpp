@@ -94,7 +94,7 @@ int __fastcall FUN_004E37D0(int index);
 void __fastcall FUN_004E3F70(HWND dialog, int slot, int value);
 bool __fastcall Is_Host(void);
 
-DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
+
 
 static inline char const * Scenario_Filename(MultiMission const * scenario)
 {
@@ -920,7 +920,7 @@ Cell * MPCooperative::AssignStartingPositionsToHouse(Cell * result, int house, D
 // FUNCTION: GAMEMD 0x005C2EF0
 bool MPCooperative::StartingPositionsToHouseBaseCells2(bool arg)
 {
-	DynamicVectorClass<Cell> cells = FUN_00688380(arg);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
 	unsigned char satisfied[16];
 	for (int i = 0; i < 16; i++) {
 		if (Scen->HouseIndices[i] == -1) {
@@ -1570,8 +1570,8 @@ extern unsigned char DAT_00A8F900;
 extern Wstring g_NickName;
 extern char WestwoodOnline_LoginName[];
 extern int WestwoodOnline_PingTimes[];
-extern unsigned char WestwoodOnline_Clan1_Players;
-extern unsigned char WestwoodOnline_Clan2_Players;
+extern char WestwoodOnline_Clan1_Players[];
+extern char WestwoodOnline_Clan2_Players[];
 extern int DAT_00A8EA0C;
 #include "ownertalk.h"
 void __fastcall PregameSetup(void);
@@ -1710,9 +1710,9 @@ void MPCooperative::vt_entry_AC(void)
 	}
 	Session.MaxMaxAhead = Session.MaxAhead;
 	memset(Session.ConnectionStats, 0, sizeof(Session.ConnectionStats));
-	WestwoodOnline_Clan1_Players = 0;
+	WestwoodOnline_Clan1_Players[0] = 0;
 	Options.GameSpeed = Session.Options.GameSpeed;
-	WestwoodOnline_Clan2_Players = 0;
+	WestwoodOnline_Clan2_Players[0] = 0;
 	PregameSetup();
 	DoList.Init();
 	OutList.Init();

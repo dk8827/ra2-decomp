@@ -58,13 +58,27 @@ IChat * g_pChat;
 INetUtil * g_pNetUtil;
 IDownload * g_pDownload;
 
+COLORREF PlayerColorTable[9] = {
+    RGB(221, 226, 13),
+    RGB(255, 25, 25),
+    RGB(42, 116, 226),
+    RGB(62, 209, 46),
+    RGB(255, 160, 25),
+    RGB(50, 215, 230),
+    RGB(149, 40, 189),
+    RGB(255, 154, 235),
+    RGB(96, 96, 96),
+};
+
+const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
+const COLORREF ColorMe = RGB(255, 255, 64);
+
 // SYNTHETIC: GAMEMD 0x005E2410 SYMBOL
 // _$E51
 
 void FUN_00623F60(HWND listbox, int index, WideWstring & text);
 void FUN_0060B350(HWND button);
 void FUN_00607FD0(HWND dialog);
-int FUN_007759E0(HWND window, bool (*callback)(void), int a, int b, int c);
 namespace UI { void RegisterWindow(HWND window, int id); }
 
 class GameModeOptionsClass { public: static int Instance; };
@@ -435,7 +449,7 @@ int ODMessageBox(const wchar_t * text, int type, bool (*callback)(void), bool la
 		HWND label = GetDlgItem(dialog, 0x5b0);
 		SendMessage(label, 0x4b2, 0, (LPARAM)text);
 		ShowWindow(dialog, SW_NORMAL);
-		return(FUN_007759E0(dialog, callback, 0, 1, 1));
+		return(WS_Wait_Dialog(dialog, callback, 0, 1, 1));
 	}
 	return(0);
 }
@@ -846,10 +860,10 @@ void FUN_005E3AB0(void)
 	}
 }
 
-extern int DAT_008316A4;
-extern bool DAT_00B77DC1;
+int DAT_008316A4 = -1;
+extern bool g_PlayingNetGame;
 extern int g_GameStarted;
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 extern NodeNameType * LobbyOpenEntry;
 extern NodeNameType * LobbyClosedEntry;
 extern NodeNameType * LobbyEasyAIEntry;
@@ -970,7 +984,7 @@ bool DecodePubGameopt(char * options, char * name)
 		return(false);
 	}
 
-	bool locked = Session.Type == GAME_INTERNET && (DAT_00B77DC1 || g_GameStarted != 0);
+	bool locked = Session.Type == GAME_INTERNET && (g_PlayingNetGame || g_GameStarted != 0);
 	if (!locked) {
 		if (*token == 'W') {
 			FUN_004068E0("Saw Waypoint info [%s]\n", token);
@@ -1781,8 +1795,8 @@ int Get_Selected_Scenario_Row(void)
 	return(SendDlgItemMessage(DAT_00AC0D40, 0x553, LB_GETCURSEL, 0, 0));
 }
 
-bool FUN_005DAF20(void);
-bool FUN_005BB260(void);
+bool Net2Callback(void);
+bool ModemHostCallback(void);
 
 static inline void Save_Scenario_Name(void)
 {
@@ -1832,13 +1846,13 @@ bool Scenario_Select_Callback(void)
 	}
 	Save_Scenario_Name();
 	if (Session.Type == GAME_IPX) {
-		return(FUN_005DAF20());
+		return(Net2Callback());
 	}
 	if (Session.Type == GAME_INTERNET) {
 		return(WOL_Wait_Callback());
 	}
 	if (Session.Type == GAME_MODEM || Session.Type == GAME_NULL_MODEM) {
-		return(FUN_005BB260());
+		return(ModemHostCallback());
 	}
 	Call_Back();
 	return(false);
@@ -1853,7 +1867,7 @@ int Scenario_Dialog(HWND top)
 	UI::RegisterWindow(DAT_00AC0D40, 0x6b);
 	SendMessage(DAT_00AC0D40, 0x4a9, 0, 1);
 	ShowWindow(DAT_00AC0D40, SW_NORMAL);
-	int result = FUN_007759E0(DAT_00AC0D40, Scenario_Select_Callback, 0, 1, 1);
+	int result = WS_Wait_Dialog(DAT_00AC0D40, Scenario_Select_Callback, 0, 1, 1);
 	FUN_0072D170();
 	return(result);
 }
@@ -2195,7 +2209,7 @@ void PregameSetup(void)
 	Special.Apply_To_Game();
 }
 
-bool __fastcall FUN_006951F0(char const * name, unsigned int length, char const * digest, bool official, bool flag);
+bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
 void FUN_0058BB30(void);
 
 static inline int Send_To_Host(void * packet, int size, int sent)
@@ -2219,7 +2233,7 @@ void Update_Network_Dialog_Preview(HWND win)
 	switch (Session.Type) {
 	case GAME_IPX:
 		if (WS_Top_Window_ID() == IDD_MPLAYER_GUEST &&
-			!FUN_006951F0(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest,
+			!Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest,
 						  Session.ScenarioIsOfficial, false)) {
 			InvalidateRect(win, NULL, FALSE);
 			GlobalPacketType packet;
@@ -2238,7 +2252,7 @@ void Update_Network_Dialog_Preview(HWND win)
 	case GAME_INTERNET:
 		if (WS_Find_Dialog(IDD_WOL_GUEST) != NULL) {
 			bool present = false;
-			if (FUN_006951F0(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest,
+			if (Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest,
 							 Session.ScenarioIsOfficial, false)) {
 				char name[128];
 				strcpy(name, Session.ScenarioFileName);
@@ -2268,7 +2282,7 @@ void Update_Network_Dialog_Preview(HWND win)
 		break;
 	case GAME_MODEM:
 	case GAME_NULL_MODEM:
-		if (!FUN_006951F0(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest,
+		if (!Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest,
 						  Session.ScenarioIsOfficial, false)) {
 			SerialPacketType packet;
 			memset(&packet, 0, sizeof(packet));
@@ -2365,7 +2379,6 @@ void Receive_Random_Map_Preview(void)
 	Ipx.Set_Timing(30, -1, 600);
 }
 
-int __fastcall FUN_004790A0(int timeout);
 
 // FUNCTION: GAMEMD 0x005E7BF0
 bool Set_Scenario_Info_From_Index(int index)
@@ -2384,7 +2397,7 @@ bool Set_Scenario_Info_From_Index(int index)
 
 	if (unavailable) {
 		if (CD::Get_Required_Disk() != -2) {
-			if (!Session.Scenarios[index]->Is_On_CD((DiskID)FUN_004790A0(60)) && !CD().Force_Available(Session.Scenarios[index]->On_Which_CD())) {
+			if (!Session.Scenarios[index]->Is_On_CD((DiskID)CD::Get_Current_Disk(60)) && !CD().Force_Available(Session.Scenarios[index]->On_Which_CD())) {
 				return(false);
 			}
 		} else {
@@ -2580,11 +2593,11 @@ int CreateRandomMap(void)
 {
 	int result;
 	if (Session.Type == GAME_IPX) {
-		result = Do_Random_Map_Dialog(FUN_005DAF20);
+		result = Do_Random_Map_Dialog(Net2Callback);
 	} else if (Session.Type == GAME_INTERNET) {
 		result = Do_Random_Map_Dialog(WOL_Wait_Callback);
 	} else if (Session.Type == GAME_MODEM || Session.Type == GAME_NULL_MODEM) {
-		result = Do_Random_Map_Dialog(FUN_005BB260);
+		result = Do_Random_Map_Dialog(ModemHostCallback);
 	} else {
 		result = Do_Random_Map_Dialog(FUN_0048D1D0);
 	}
@@ -4417,7 +4430,7 @@ bool __fastcall Slots_Need_Confirm(HWND dialog, int limit, bool arg1, bool arg2)
 	return(false);
 }
 
-namespace Game { extern int ObserverMode; }
+namespace Game { int ObserverMode; }
 void __fastcall FUN_004E5260(HWND dialog, int id);
 void __fastcall FUN_004E50C0(HWND dialog, int id);
 void __fastcall FUN_004E5B60(HWND dialog, int id);
@@ -5233,13 +5246,13 @@ Cell * __fastcall FUN_005EE6F0(Cell * result, int house, DynamicVectorClass<Cell
 	return(result);
 }
 
-DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
+
 void __cdecl FUN_004068E0(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x005EE9D0
 void __fastcall FUN_005EE9D0(bool arg)
 {
-	DynamicVectorClass<Cell> cells = FUN_00688380(arg);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
 	unsigned char used[16];
 	for (int slot = 0; slot < 16; slot++) {
 		if (Scen->HouseIndices[slot] == -1) {

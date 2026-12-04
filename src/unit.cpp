@@ -79,7 +79,6 @@
 #include "capmgr.h"
 #include "loco.h"
 #include "cast.h"
-namespace Unsorted { extern bool MoveFeedback; }
 #include "bench.hh"
 #include "color.hh"
 #include "tube.hh"
@@ -87,8 +86,13 @@ namespace Unsorted { extern bool MoveFeedback; }
 
 template class IndexClass<int, StaticBufferClass::Entry *>;
 
-extern int __fastcall FUN_0050C170(char const * name);
 extern const double DAT_007E3570;
+
+extern bool AllowVoice;
+
+bool FUN_0053B400(void);
+
+bool FUN_0053A110(void);
 
 // SYNTHETIC: GAMEMD 0x00735180 SYMBOL
 // _$E2
@@ -1478,10 +1482,10 @@ bool UnitClass::Try_To_Deploy(void)
 						QueuedVoiceIndex = -1;
 						PlayingVoiceIndex = -1;
 
-						bool feedback = Unsorted::MoveFeedback;
-						Unsorted::MoveFeedback = false;
+						bool feedback = AllowVoice;
+						AllowVoice = false;
 						if (selected) building->Select();
-						Unsorted::MoveFeedback = feedback;
+						AllowVoice = feedback;
 
 						Stun();
 
@@ -2390,9 +2394,9 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			int light;
 			if (IonStormClass::Is_Ion_Storm_Active()) {
 				light = Scen->IonLighting.LevelLight;
-			} else if (PsyDom::Active()) {
+			} else if (FUN_0053B400()) {
 				light = Scen->DominatorLighting.LevelLight;
-			} else if (NukeFlash::IsFadingIn()) {
+			} else if (FUN_0053A110()) {
 				light = Scen->NukeLighting.LevelLight;
 			} else {
 				light = Scen->NormalLighting.LevelLight;
@@ -4339,7 +4343,7 @@ void UnitClass::Read_INI(CCINIClass & ini)
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
 
-		inhouse = FUN_0050C170(strtok(buf, ","));
+		inhouse = HouseClass::FindIndexByName(strtok(buf, ","));
 		if (inhouse != -1) {
 			classid = UnitTypeClass::From_Name(strtok(NULL, ","));
 			HouseClass * inhousep = Houses[inhouse];

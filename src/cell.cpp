@@ -71,6 +71,10 @@
 #include "tube.hh"
 #include "cast.h"
 
+bool FUN_0053B400(void);
+
+bool FUN_0053A110(void);
+
 // SYNTHETIC: GAMEMD 0x0047B150 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0047B180 SYMBOL
@@ -3258,10 +3262,10 @@ void CellClass::Init_Light(int & intensity, int & ambient, int & brightness, int
 		if (IonStormClass::Is_Ion_Storm_Active()) {
 			brightness += Height * Scen->IonLighting.LevelLight - Scen->IonLighting.GroundLight;
 			alt_brightness += (Height + BRIDGE_CELL_HEIGHT) * Scen->IonLighting.LevelLight - Scen->IonLighting.GroundLight;
-		} else if (PsyDom::Active()) {
+		} else if (FUN_0053B400()) {
 			brightness += Height * Scen->NukeLighting.LevelLight - Scen->DominatorLighting.GroundLight;
 			alt_brightness += (Height + BRIDGE_CELL_HEIGHT) * Scen->DominatorLighting.LevelLight - Scen->DominatorLighting.GroundLight;
-		} else if (NukeFlash::IsFadingIn()) {
+		} else if (FUN_0053A110()) {
 			brightness += Height * Scen->NukeLighting.LevelLight - Scen->NukeLighting.GroundLight;
 			alt_brightness += (Height + BRIDGE_CELL_HEIGHT) * Scen->NukeLighting.LevelLight - Scen->NukeLighting.GroundLight;
 		} else {
@@ -3302,10 +3306,10 @@ void CellClass::Recalc_Light(void)
 	if (IonStormClass::Is_Ion_Storm_Active()) {
 		Brightness += Height * Scen->IonLighting.LevelLight - Scen->IonLighting.GroundLight;
 		AltBrightness += (Height + BRIDGE_CELL_HEIGHT) * Scen->IonLighting.LevelLight - Scen->IonLighting.GroundLight;
-	} else if (PsyDom::Active()) {
+	} else if (FUN_0053B400()) {
 		Brightness += Height * Scen->DominatorLighting.LevelLight - Scen->DominatorLighting.GroundLight;
 		AltBrightness += (Height + BRIDGE_CELL_HEIGHT) * Scen->DominatorLighting.LevelLight - Scen->DominatorLighting.GroundLight;
-	} else if (NukeFlash::IsFadingIn()) {
+	} else if (FUN_0053A110()) {
 		Brightness += Height * Scen->NukeLighting.LevelLight - Scen->NukeLighting.GroundLight;
 		AltBrightness += (Height + BRIDGE_CELL_HEIGHT) * Scen->NukeLighting.LevelLight - Scen->NukeLighting.GroundLight;
 	} else {

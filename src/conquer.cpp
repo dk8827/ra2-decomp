@@ -71,6 +71,8 @@
 #include <share.h>
 #include "geometry.h"
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
 // SYNTHETIC: GAMEMD 0x0048C690 SYMBOL
 // _$E2
 
@@ -119,7 +121,6 @@ void Conquer_Nop(void)
 
 namespace Game { extern int ObserverMode; }
 void __fastcall Restate_Mission(ScenarioClass * scen);
-namespace Unsorted { extern bool ScenarioStarted; extern bool TacticalActive; }
 namespace FPSCounter { extern unsigned TotalTimeElapsed; extern unsigned TotalFramesElapsed; }
 extern bool UserInputLocked;
 extern int TeamEvent;
@@ -333,8 +334,8 @@ ret_addr:
 		}
 		Reload_Art_Set();
 		Session.Pause();
-		Unsorted::ScenarioStarted = false;
-		Unsorted::TacticalActive = false;
+		ScenarioActive = false;
+		TacticalActive = false;
 
 		DebugString("Game loop finished. Average FPS = %d\n", FPSCounter::TotalTimeElapsed ? FPSCounter::TotalFramesElapsed / FPSCounter::TotalTimeElapsed : 0);
 
@@ -436,9 +437,6 @@ bool MapGen_Call_Back(void)
 #include "wspudp.h"
 #include "_timer.h"
 
-namespace OwnerDraw {
-	char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 void Windows_Message_Handler(void);
@@ -474,7 +472,7 @@ void IPX_Call_Back(void)
 				GlobalPacketType packet;
 				memset(&packet, 0, 0x5b);
 				packet.Command = NET_PORT_PROBE;
-				OwnerDraw::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
+				::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
 				Queue_Ipx_Clear();
 				DebugString("Sending NET_PORT_PROBE packets in Call_Back\n");
 

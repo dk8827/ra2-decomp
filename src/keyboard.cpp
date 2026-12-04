@@ -15,6 +15,8 @@
 
 KeyboardClass * Keyboard;
 
+bool FUN_0053BAD0(void);
+
 // SYNTHETIC: GAMEMD 0x0054EC40 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0054EC60 SYMBOL
@@ -123,7 +125,7 @@ bool WWKeyboardClass::Put(unsigned short key)
 // FUNCTION: GAMEMD 0x0054F200
 bool WWKeyboardClass::Put_Key_Message(unsigned short vk_key, bool release)
 {
-	if (!ChronoScreenEffect::Active()) {
+	if (!FUN_0053BAD0()) {
 		if (!UserInputLocked || vk_key == VK_ESCAPE) {
 			Set_Key_State(vk_key, release);
 
