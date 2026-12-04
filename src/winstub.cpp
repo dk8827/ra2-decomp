@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "winstub.h"
 #include "_keyboar.h"
 #include "_map.h"
@@ -39,6 +40,10 @@
 #include <math.h>
 #include "geometry.h"
 
+HINSTANCE ProgramInstance;
+
+HWND MainWindow;
+
 // SYNTHETIC: GAMEMD 0x007771B0 SYMBOL
 // _$E2
 
@@ -68,10 +73,10 @@
 // _$E100
 
 namespace Game { extern void * hIMC; }
-namespace Unsorted { extern bool ScenarioStarted; extern int CurrentFrame; extern bool ArmageddonMode; }
+namespace Unsorted { extern bool ScenarioStarted; extern bool ArmageddonMode; }
 
 void __cdecl FUN_004068E0(char const * format, ...);
-void __fastcall FUN_005BF500(bool state);
+void __fastcall Pause_Ingame_Movie(bool state);
 void Audio_Focus_Lose(void);
 void Audio_Focus_Regain(void);
 
@@ -85,7 +90,7 @@ extern bool DAT_00B73560;
 void Focus_Loss(void)
 {
 	FUN_004068E0("Focus_Loss()\n");
-	FUN_005BF500(true);
+	Pause_Ingame_Movie(true);
 	Audio_Focus_Lose();
 	if (DAT_00887640) {
 		DAT_00B73560 = DAT_00887640->Is_Captured();
@@ -94,7 +99,6 @@ void Focus_Loss(void)
 	}
 }
 
-HWND FUN_00775B10(void);
 
 // FUNCTION: GAMEMD 0x00777420
 void Focus_Restore(void)
@@ -113,33 +117,33 @@ void Focus_Restore(void)
 			((DSurface *)HiddenSurface)->Restore_Check();
 		}
 		if (CompositeSurface != NULL && ((DSurface *)CompositeSurface)->Restore_Check()) {
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!Unsorted::ScenarioStarted || ::Frame > 16) {
 				CompositeSurface->Fill(0);
 			}
 		}
 		if (TileSurface != NULL && ((DSurface *)TileSurface)->Restore_Check()) {
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!Unsorted::ScenarioStarted || ::Frame > 16) {
 				TileSurface->Fill(0);
 			}
 		}
 		if (SidebarSurface != NULL && ((DSurface *)SidebarSurface)->Restore_Check()) {
 			Map.IsForceCompleteRedraw = true;
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!Unsorted::ScenarioStarted || ::Frame > 16) {
 				SidebarSurface->Fill(0);
 			}
 		}
 		if (VisibleSurface != NULL && ((DSurface *)VisibleSurface)->Restore_Check()) {
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!Unsorted::ScenarioStarted || ::Frame > 16) {
 				VisibleSurface->Fill_Rect(VisibleRect, 0);
 			}
 		}
 	}
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	InvalidateRect(MainWindow, 0, 0);
-	FUN_005BF500(false);
-	if (FUN_00775B10()) {
-		SetActiveWindow(FUN_00775B10());
-		SetFocus(FUN_00775B10());
+	Pause_Ingame_Movie(false);
+	if (WS_Top_Window()) {
+		SetActiveWindow(WS_Top_Window());
+		SetFocus(WS_Top_Window());
 	}
 }
 

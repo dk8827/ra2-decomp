@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "geometry.h"
 #include "building.h"
 #include "_convert.h"
@@ -1125,7 +1126,7 @@ void BuildingClass::DrawInfoTipAndSpiedSelection(Point2D * location, Rect * rect
 	}
 	if ((SpiedBy & (1 << PlayerPtr->Class->House)) && IsSelected) {
 		FactoryClass * factory;
-		if (House->FUN_0050B730()) {
+		if (House->Is_Human_Player()) {
 			factory = House->Fetch_Factory(Class->ToBuild, Class->Naval, 0);
 		} else {
 			factory = Factory;
@@ -1133,7 +1134,7 @@ void BuildingClass::DrawInfoTipAndSpiedSelection(Point2D * location, Rect * rect
 		if (factory) {
 			TechnoClass * object = factory->Get_Object();
 			if (object) {
-				Draw_Shape(*DSurface::Temp, *NormalDrawer, (ShapeSet const *)object->Techno_Type_Class()->Get_Cameo_Data(), 0, *location, *rect, ShapeFlags_Type(0xe00));
+				Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)object->Techno_Type_Class()->Get_Cameo_Data(), 0, *location, *rect, ShapeFlags_Type(0xe00));
 			}
 		}
 	}
@@ -1801,7 +1802,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			return(true);
 		}
 
-		if (Session.Type != GAME_NORMAL && !House->FUN_0050B730() && !House->Class->IsMultiplayPassive) {
+		if (Session.Type != GAME_NORMAL && !House->Is_Human_Player() && !House->Class->IsMultiplayPassive) {
 			IsToRepair = true;
 		}
 
@@ -1850,7 +1851,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			}
 		}
 
-		if (!House->FUN_0050B730()) {
+		if (!House->Is_Human_Player()) {
 			Revealed(House);
 		}
 
@@ -1926,7 +1927,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 		}
 		House->Buildings.Add(this);
 
-		if (!House->FUN_0050B730()) {
+		if (!House->Is_Human_Player()) {
 			House->Base.Mark_Node_Placed(this);
 		}
 
@@ -2086,7 +2087,7 @@ void BuildingClass::AfterDestruction(void)
 		CellClass * cellptr = &Map[origin];
 		cellptr->Rubble = Class;
 		Rect area = Union(cellptr->Overlay_Render_Rect(), cellptr->Overlay_Shadow_Render_Rect());
-		TacticalMap->Register_Dirty_Area(area - DSurface::ViewBounds.TopLeft, false);
+		TacticalMap->Register_Dirty_Area(area - TacticalRect.TopLeft, false);
 		TacticalMap->Flag_Cell(Map[origin]);
 	}
 
@@ -2237,7 +2238,7 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 				Get_Class_Weapon_Data(0)->Weapon != NULL &&
 				!Get_Class_Weapon_Data(0)->Weapon->Bullet->IsAntiAircraft &&
 				(TarCom == NULL || !IsCloseEnoughToAttack(TarCom))) {
-				if (source->Fetch_RTTI() != RTTI_AIRCRAFT && (!House->FUN_0050B730() || Rule->IsSmartDefense)) {
+				if (source->Fetch_RTTI() != RTTI_AIRCRAFT && (!House->Is_Human_Player() || Rule->IsSmartDefense)) {
 					Assign_Target(source);
 				} else if (!PrimaryFacing.Is_Rotating() && IsPowerOnline()) {
 					PrimaryFacing.Set_Desired(Random_Dir(DIR_N, DIR_MAX));
@@ -2325,7 +2326,7 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 					}
 					passenger->Absorbed = false;
 					passenger->Scatter(COORD_NONE, true);
-					if (!House->FUN_0050B730()) passenger->QueueMission(MISSION_HUNT, false);
+					if (!House->Is_Human_Player()) passenger->QueueMission(MISSION_HUNT, false);
 				} else {
 					passenger->RegisterDestruction(As_Techno(source));
 					passenger->Delete_Me();
@@ -2362,7 +2363,7 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 							i->QueueMission(MISSION_ATTACK, false);
 							i->Assign_Target(source);
 						} else {
-							if (House->FUN_0050B730()) {
+							if (House->Is_Human_Player()) {
 								i->QueueMission(MISSION_MOVE, false);
 							} else {
 								i->QueueMission(MISSION_HUNT, false);
@@ -2768,7 +2769,7 @@ int BuildingClass::Exit_Object(TechnoClass * base, Cell preferred)
 							base->Assign_Destination(&Map[cell]);
 						}
 
-						if (!House->FUN_0050B730() || Class->IsHospital) {
+						if (!House->Is_Human_Player() || Class->IsHospital) {
 							base->QueueMission(MISSION_GUARD_AREA, false);
 
 							Cell where = House->Where_To_Go((FootClass *)base);
@@ -2831,7 +2832,7 @@ int BuildingClass::Exit_Object(TechnoClass * base, Cell preferred)
 
 						base->Assign_Destination(&Map[cell]);
 
-						if (!House->FUN_0050B730()) {
+						if (!House->Is_Human_Player()) {
 							base->QueueMission(MISSION_GUARD_AREA, false);
 
 							Cell where = House->Where_To_Go((FootClass *)base);
@@ -2854,7 +2855,7 @@ int BuildingClass::Exit_Object(TechnoClass * base, Cell preferred)
 
 		case RTTI_BUILDING:
 
-			if (!House->FUN_0050B730()) {
+			if (!House->Is_Human_Player()) {
 
 				House->Update_Production_Mode(RTTI_BUILDING);
 				House->BuildStructure = STRUCT_NONE;
@@ -3364,7 +3365,7 @@ void BuildingClass::Grand_Opening(bool captured)
 			CreateGap();
 		}
 
-		if (Class->FreeUnit != NULL && !ScenarioInit && !captured && !Unsorted::ArmageddonMode && (!House->FUN_0050B730() || PurchasePrice == 0 || PurchasePrice > Class->Raw_Cost())) {
+		if (Class->FreeUnit != NULL && !ScenarioInit && !captured && !Unsorted::ArmageddonMode && (!House->Is_Human_Player() || PurchasePrice == 0 || PurchasePrice > Class->Raw_Cost())) {
 			Cell cell = Adjacent_Cell(Center_Coord().As_Cell(), FACING_S);
 
 			bool placed = false;
@@ -3502,7 +3503,7 @@ void BuildingClass::Sell_Back(int control)
 	} else {
 		if (Class->IsFirestormWall) {
 			Class->Cost_Of(House);
-			House->FUN_0050B730();
+			House->Is_Human_Player();
 			Limbo();
 			Delete_Me();
 		}
@@ -4069,7 +4070,7 @@ bool BuildingClass::Captured(HouseClass * newowner, bool announce)
 				reestablish[i]->Contact->IsTethered = true;
 			}
 		}
-		if (Session.Type != GAME_NORMAL && !newowner->FUN_0050B730() && InitialOwner != newowner && !InitialOwner->Class->IsMultiplayPassive) {
+		if (Session.Type != GAME_NORMAL && !newowner->Is_Human_Player() && InitialOwner != newowner && !InitialOwner->Class->IsMultiplayPassive) {
 			Sell_All_Upgrades();
 		}
 		oldowner->Production_Status_Changed();
@@ -4268,7 +4269,7 @@ bool BuildingClass::Can_Be_Undeployed(void)
 		if (!Class->IsConstructionYard) {
 			return(true);
 		}
-		if (Session.Type && ArchiveTarget && House->FUN_0050B730()) {
+		if (Session.Type && ArchiveTarget && House->Is_Human_Player()) {
 			if (Session.Type && Session.Options.MCVRedeploy && MindControlledBy == NULL) {
 				return(true);
 			}
@@ -4354,7 +4355,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 								}
 								passenger->Absorbed = false;
 								passenger->Scatter(COORD_NONE, true, false);
-								if (!House->FUN_0050B730()) passenger->QueueMission(MISSION_HUNT, false);
+								if (!House->Is_Human_Player()) passenger->QueueMission(MISSION_HUNT, false);
 							} else {
 								passenger->RegisterDestruction(NULL);
 								delete passenger;
@@ -4520,7 +4521,7 @@ void BuildingClass::FireLaser(Coord coords)
 }
 
 namespace Unsorted { extern bool ArmageddonMode; }
-void __fastcall FUN_00660B80(Cell const & cell);
+void __fastcall Remember_Radar_Event_Cell(Cell const & cell);
 
 // FUNCTION: GAMEMD 0x0044ACF0
 int BuildingClass::Do_MISSION_ATTACK(void)
@@ -4934,7 +4935,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 								if (!((FootClass *)client)->Locomotion->Is_Powered()) {
 									FootClass * mover = As_Foot(FUN_0065AD30(0));
 									mover->Locomotion->Power_On();
-									if (mover->ArchiveTarget != NULL && !mover->House->FUN_0050B730()) {
+									if (mover->ArchiveTarget != NULL && !mover->House->Is_Human_Player()) {
 										mover->QueueMission(MISSION_MOVE, false);
 										mover->Assign_Destination(mover->ArchiveTarget, true);
 										mover->ArchiveTarget = NULL;
@@ -4956,7 +4957,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 								}
 							}
 						} else {
-							if (client->IsUseless && !client->House->FUN_0050B730()) {
+							if (client->IsUseless && !client->House->Is_Human_Player()) {
 								client->Sell_Back(1);
 								Status = 0;
 								IsReadyToCommence = true;
@@ -5026,7 +5027,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 								Status = 1;
 
 								FootClass * foot = As_Foot(Contact_With_Whom());
-								if (foot->ArchiveTarget != NULL && !foot->House->FUN_0050B730()) {
+								if (foot->ArchiveTarget != NULL && !foot->House->Is_Human_Player()) {
 									foot->QueueMission(MISSION_MOVE, false);
 									foot->Assign_Destination(foot->ArchiveTarget, true);
 									foot->ArchiveTarget = NULL;
@@ -5281,7 +5282,7 @@ void BuildingClass::Death_Announcement(TechnoClass const * source) const
 {
 	if (source != NULL && House->Is_Player_Control()) {
 		Cell cell = Destination_Coord().As_Cell();
-		FUN_00660B80(cell);
+		Remember_Radar_Event_Cell(cell);
 	}
 }
 
@@ -5868,7 +5869,7 @@ bool BuildingClass::Can_Player_Move(void) const
 		return(true);
 	}
 	if (Class->IsConstructionYard) {
-		if (!House->FUN_0050B730() || !Session.Type || !Session.Options.MCVRedeploy || MindControlledBy != NULL) {
+		if (!House->Is_Human_Player() || !Session.Type || !Session.Options.MCVRedeploy || MindControlledBy != NULL) {
 			return(false);
 		}
 	}
@@ -8396,7 +8397,6 @@ void BuildingClass::Draw_Radial_Indicator(DWORD which)
 // SYNTHETIC: GAMEMD 0x00456970 SYMBOL
 // _$E302
 
-namespace Unsorted { extern int CurrentFrame; }
 
 // FUNCTION: GAMEMD 0x00456980
 void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_in, bool draw_line, bool adjust_color, bool in_pixels, bool whole)
@@ -8413,18 +8413,18 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 
 	Point2D point;
 	TacticalMap->Coord_To_Pixel(center, point);
-	point += DSurface::ViewBounds.TopLeft;
+	point += TacticalRect.TopLeft;
 
 	Rect bounds = Rect(point.X - radius, point.Y - radius / 2, radius * 2, radius);
-	Rect clipped = Intersect(bounds, DSurface::ViewBounds);
+	Rect clipped = Intersect(bounds, TacticalRect);
 	if (clipped.Width > 0 && clipped.Height > 0) {
 		RGBClass black;
 		RGBClass ring = color;
 		if (adjust_color) {
 			ring.Adjust(50, black);
 		}
-		DSurface::Temp->Draw_Ellipse(point, radius, radius / 2, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(ring));
-		DSurface::Temp->Draw_Ellipse(point, radius - 1, radius / 2 - 1, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(ring));
+		LogicalSurface->Draw_Ellipse(point, radius, radius / 2, TacticalRect, DSurface::Build_Hicolor_Pixel(ring));
+		LogicalSurface->Draw_Ellipse(point, radius - 1, radius / 2 - 1, TacticalRect, DSurface::Build_Hicolor_Pixel(ring));
 
 		if (draw_line) {
 			static double intensities[4] = {0.05, 0.2, 0.4, 1.0};
@@ -8433,7 +8433,7 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 			double radius_y = radius / 2;
 
 			for (int i = 0; i < 4; i++) {
-				double angle = (double)(Unsorted::CurrentFrame + i) * 0.005;
+				double angle = (double)(::Frame + i) * 0.005;
 				angle = angle - (double)(int)(angle * 0.15915494309189535) * 6.283185307179586;
 				Point2D end;
 
@@ -8454,7 +8454,7 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 					end = point + Point2D(xoffset, ydist);
 				}
 
-				DSurface::Temp->Draw_Depth_Antialiased_Line(DSurface::ViewBounds, point - DSurface::ViewBounds.TopLeft, end - DSurface::ViewBounds.TopLeft, color, -500, -500, 0, 1, 1, 1, (float)intensities[i]);
+				LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, point - TacticalRect.TopLeft, end - TacticalRect.TopLeft, color, -500, -500, 0, 1, 1, 1, (float)intensities[i]);
 			}
 		}
 	}

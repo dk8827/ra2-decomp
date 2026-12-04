@@ -8,6 +8,23 @@
 #include "rect.h"
 #include "vector.h"
 #include "globals.h"
+#include "_surface.h"
+
+int Frame = 0;
+DSurface * SidebarSurface;
+Surface * VisibleSurface;
+Surface * HiddenSurface;
+Surface * AlternateSurface;
+Surface * LogicalSurface;
+DSurface * CompositeSurface;
+
+int ScenarioInit;
+bool GameActive;
+bool GameInFocus = false;
+
+SpecialDialogType SpecialDialog = SDLG_NONE;
+bool TacticalActive;
+bool UserInputLocked;
 
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2
@@ -404,6 +421,7 @@ MissionControlClass MissionControl[MISSION_COUNT];
 // SYNTHETIC: GAMEMD 0x004E7D10 SYMBOL
 // _$E341
 RandomStraw CryptRandom;
+int Seed = 0;
 
 // SYNTHETIC: GAMEMD 0x004E7D30 SYMBOL
 // _$E339
@@ -473,6 +491,9 @@ DynamicVectorClass<TagClass *> LogicTags;
 // SYNTHETIC: GAMEMD 0x004E8030 SYMBOL
 // _$E391
 SessionClass Session;
+
+ScenarioClass * Scen;
+HouseClass * PlayerPtr;
 
 // SYNTHETIC: GAMEMD 0x004E8050 SYMBOL
 // _$E389

@@ -5863,7 +5863,7 @@ address,name,result,size,source,symbol
 0x0050B1D0,HouseClass::AISupers,MATCH,415,src/house.cpp,?AISupers@HouseClass@@QAEXXZ
 0x0050B370,HouseClass::FUN_0050B370,MATCH,882,src/house.cpp,?FUN_0050B370@HouseClass@@QAE_NPBVTechnoTypeClass@@@Z
 0x0050B6F0,HouseClass::Is_Player_Control,MATCH,52,src/house.cpp,?Is_Player_Control@HouseClass@@QBE_NXZ
-0x0050B730,HouseClass::FUN_0050B730,MATCH,35,src/house.cpp,?FUN_0050B730@HouseClass@@QBE_NXZ
+0x0050B730,HouseClass::Is_Human_Player,MATCH,35,src/house.cpp,?Is_Human_Player@HouseClass@@QBE_NXZ
 0x0050B760,HouseClass::FUN_0050B760,MATCH,219,src/house.cpp,?FUN_0050B760@HouseClass@@QAE_NPBVBuildingTypeClass@@ABVCell@@@Z
 0x0050B840,HouseClass::FUN_0050B840,MATCH,213,src/house.cpp,?FUN_0050B840@HouseClass@@QAEXXZ
 0x0050B920,Normalize_Color,MATCH,219,src/house.cpp,?Normalize_Color@@YIXPAN00@Z
@@ -14041,8 +14041,8 @@ address,name,result,size,source,symbol
 0x006C89D0,StaticBufferClass::~StaticBufferClass,MATCH,15,src/stbuffer.cpp,??1StaticBufferClass@@QAE@XZ
 0x006C89E0,StaticBufferClass::Add,MATCH,304,src/stbuffer.cpp,?Add@StaticBufferClass@@QAEPAUEntry@1@AAVSurface@@ABUSurfaceRegion@@@Z
 0x006C8B10,StaticBufferClass::Add,MATCH,304,src/stbuffer.cpp,?Add@StaticBufferClass@@QAEPAUEntry@1@AAVSurface@@ABV?$TRect@H@@FF@Z
-0x006C8C40,SystemTimer::GetTime,MATCH,10,src/stbuffer.cpp,?GetTime@SystemTimer@@SIKXZ
-0x006C8C50,FUN_006C8C50,MATCH,10,src/stbuffer.cpp,?FUN_006C8C50@@YIKXZ
+0x006C8C40,SystemTimerClass::operator(),MATCH,10,src/stimer.cpp,??RSystemTimerClass@@QBEHXZ
+0x006C8C50,??BSystemTimerClass@@QBEHXZ,MATCH,10,src/stimer.cpp,??BSystemTimerClass@@QBEHXZ
 0x006C8C60,_$E41,MATCH,23,src/stlscore.cpp,_$E41
 0x006C8C80,_$E2,MATCH,40,src/stlscore.cpp,_$E2
 0x006C8CB0,_$E5,MATCH,19,src/stlscore.cpp,_$E5
@@ -16431,7 +16431,7 @@ address,name,result,size,source,symbol
 0x00735330,_$E35,MATCH,18,src/unit.cpp,_$E35
 0x00735350,_$E38,MATCH,26,src/unit.cpp,_$E38
 0x00735370,_$E41,MATCH,23,src/unit.cpp,_$E41
-0x00735390,FUN_00735390,MATCH,45,src/unit.cpp,?FUN_00735390@@YIXXZ
+0x00735390,_$E289,MATCH,45,src/unit.cpp,_$E289
 0x007353C0,UnitClass::UnitClass,MATCH,960,src/unit.cpp,??0UnitClass@@QAE@PBVUnitTypeClass@@PAVHouseClass@@@Z
 0x00735780,UnitClass::~UnitClass,MATCH,622,src/unit.cpp,??1UnitClass@@UAE@XZ
 0x007359F0,UnitClass::Tunnel_AI,MATCH,1730,src/unit.cpp,?Tunnel_AI@UnitClass@@QAEXXZ
@@ -16450,7 +16450,7 @@ address,name,result,size,source,symbol
 0x00738910,UnitClass::Active_Click_With,MATCH,88,src/unit.cpp,?Active_Click_With@UnitClass@@UAE_NW4ActionType@@ABVCell@@1_N@Z
 0x00738970,UnitClass::Enter_Idle_Mode,MATCH,959,src/unit.cpp,?Enter_Idle_Mode@UnitClass@@UAE_N_N0@Z
 0x00738D30,UnitClass::Goto_Clear_Spot,MATCH,1652,src/unit.cpp,?Goto_Clear_Spot@UnitClass@@QAE_NXZ
-0x007393B0,_$E289,MATCH,1,src/unit.cpp,_$E289
+0x007393B0,_$E292,MATCH,1,src/unit.cpp,_$E292
 0x007393C0,UnitClass::Try_To_Deploy,MATCH,1784,src/unit.cpp,?Try_To_Deploy@UnitClass@@QAE_NXZ
 0x00739AC0,UnitClass::Deploy,MATCH,516,src/unit.cpp,?Deploy@UnitClass@@QAEXXZ
 0x00739CD0,UnitClass::Undeploy,MATCH,494,src/unit.cpp,?Undeploy@UnitClass@@QAEXXZ

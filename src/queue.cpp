@@ -131,7 +131,6 @@
 
 extern unsigned int DAT_00B04474[256];
 void Add_CRC(unsigned int *crc, unsigned int val);
-HWND FUN_00775B10(void);
 extern int WestwoodOnline_Tournament;
 int __fastcall FUN_005422D0(IPXManagerClass *ipx);
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
@@ -328,11 +327,11 @@ void __fastcall Clean_DoList(ConnManClass *net);
 
 void __fastcall Queue_Record(void);
 static void __fastcall Queue_AI_Multiplayer(void);
-void __fastcall FUN_0064DAB0(void);
+void __fastcall Compute_Game_CRC(void);
 void __fastcall Print_CRCs(EventClass *ev);
 void __fastcall Write_Sync_File(int index, EventClass *ev);
-void __fastcall FUN_006BEC60(void);
-void __fastcall FUN_006BEC50(int code);
+void __fastcall Emergency_Exit(void);
+void __fastcall Exit_Process(int code);
 extern unsigned char DAT_00B04880;
 
 static void Queue_AI_Normal(void);
@@ -624,7 +623,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 		net = &NullModem;
 	}
 
-	FUN_0064DAB0();
+	Compute_Game_CRC();
 	DAT_00B04474[Frame & 255] = DAT_00AC51FC;
 
 	if (Frame == 0 || Session.LoadGame) {
@@ -1215,6 +1214,11 @@ void ListBox_Trim(HWND listbox)
 
 void __fastcall Cast_Kick_Vote(int kicker, int kickee);
 
+static HWND Reconnect_Message_List(HWND dialog)
+{
+	return GetDlgItem(dialog, 0x651);
+}
+
 // FUNCTION: GAMEMD 0x0064AAE0
 void __fastcall Propose_Kick_Player(HWND window, int id)
 {
@@ -1223,7 +1227,7 @@ void __fastcall Propose_Kick_Player(HWND window, int id)
 	}
 
 	DebugString("Propose_Kick_Player %d - %s. Local id is %d\n", id, Session.Players[id]->Name, Session.Players[0]->Player.ID);
-	HWND listbox = GetDlgItem(window, 0x651);
+	HWND listbox = Reconnect_Message_List(window);
 
 	if (id == 0) {
 		_DrawMessage(-1, StringTable::LoadString("TXT_RECONNECT_KICK_SELF", NULL, "D:\\ra2mdpost\\Queue.CPP", 0xd2f), listbox);
@@ -1283,8 +1287,7 @@ void __fastcall Cast_Kick_Vote(int kicker, int kickee)
 		DebugString("Player %s votes to kick player %s from the game\n", kicker_name, Ipx.Connection_Name(kickee));
 		swprintf(buffer, StringTable::LoadString("TXT_RECONNECT_KICK_RECEIVED", NULL, "D:\\ra2mdpost\\Queue.CPP", 0xd9d), kicker_name, Ipx.Connection_Name(kickee));
 
-		HWND topwindow = FUN_00775B10();
-		HWND listbox = GetDlgItem(topwindow, 0x651);
+		HWND listbox = Reconnect_Message_List(WS_Top_Window());
 		_DrawMessage(-1, buffer, listbox);
 		ListBox_Trim(listbox);
 	}
@@ -1304,7 +1307,7 @@ void Reset_Ping_Counters(void)
 extern unsigned char DAT_00A8F900;
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
-void __fastcall FUN_005DA750(int id, int error);
+void __fastcall Destroy_Connection(int id, int error);
 
 extern int g_PingsSent;
 extern int g_PingsReceived;
@@ -1329,7 +1332,7 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 			return(TRUE);
 
 		case WM_PAINT:
-			OwnerDraw::Draw_Dialog_Back(window);
+			OwnerDraw::Paint(window);
 			Draw_Sync_Bars(window);
 			ValidateRect(window, NULL);
 			break;
@@ -1498,7 +1501,7 @@ void __fastcall Kick_Player_Now(ConnManClass *net, int kickee, FrameSyncStruct *
 		memcpy(Session.KickVoteWho[i], Session.KickVoteWho[i+1], sizeof(Session.KickVoteWho[i]));
 	}
 
-	FUN_005DA750(id, error);
+	Destroy_Connection(id, error);
 }
 
 bool Reconnect_Modem(void);
@@ -1722,7 +1725,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 								for (k = index; k < net->Num_Connections() - 1; k++) {
 									their[k] = their[k+1];
 								}
-								FUN_005DA750(house, 0);
+								Destroy_Connection(house, 0);
 							}
 						}
 						if (Session.Play && DoList[j].Type == EventClass::EXIT) {
@@ -2758,7 +2761,7 @@ static void Queue_Playback(void)
 	mx = Get_Mouse_X();
 	my = Get_Mouse_Y();
 
-	FUN_0064DAB0();
+	Compute_Game_CRC();
 	DAT_00B04474[Frame & 0xff] = DAT_00AC51FC;
 
 	if (Frame >= Session.TrapPrintCRC) {
@@ -2767,8 +2770,8 @@ static void Queue_Playback(void)
 		} else {
 			Print_CRCs(NULL);
 		}
-		FUN_006BEC60();
-		FUN_006BEC50(0);
+		Emergency_Exit();
+		Exit_Process(0);
 	}
 
 	if (Frame == 0 && Session.Type != GAME_NORMAL) {
