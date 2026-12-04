@@ -351,6 +351,8 @@ struct DAT_007E1BD0_Entry {
 };
 extern DAT_007E1BD0_Entry DAT_007E1BD0[];
 
+#include "msanim.h"
+
 // FUNCTION: GAMEMD 0x0047C060
 void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 {
@@ -385,8 +387,8 @@ void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 		}
 
 		if (otype->CellAnim != NULL) {
-			ShapeSet * shape = (ShapeSet *)otype->CellAnim->Get_Image_Data();
-			highcolor = lowcolor = shape->Get_Color(OverlayData);
+			SHPStruct * shape = (SHPStruct *)otype->CellAnim->Get_Image_Data();
+			highcolor = lowcolor = shape->GetColor(OverlayData);
 			return;
 		}
 
@@ -1321,7 +1323,6 @@ InfantryClass * CellClass::Cell_Infantry(bool bridge) const
 
 #include "filesystem.h"
 
-#include "msanim.h"
 
 // FUNCTION: GAMEMD 0x0047EC90
 bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & cliprect, bool zeroalpha)
@@ -2336,10 +2337,15 @@ static inline Coord Crate_Sound_Coord(CellClass const & cell)
 }
 
 namespace Powerups {
-	extern int Weights[CRATE_COUNT];
-	extern AnimType Anims[CRATE_COUNT];
-	extern bool Naval[CRATE_COUNT];
-	extern double Arguments[CRATE_COUNT];
+	int Weights[CRATE_COUNT] = {
+		50, 20, 1, 3, 5, 5, 20, 1, 1, 10, 10, 10, 1, 3, 1, 1, 1, 1, 1
+	};
+	AnimType Anims[CRATE_COUNT] = {
+		ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE,
+		ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE
+	};
+	bool Naval[CRATE_COUNT];
+	double Arguments[CRATE_COUNT];
 }
 
 // FUNCTION: GAMEMD 0x00481A00

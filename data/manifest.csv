@@ -11886,7 +11886,7 @@ address,size,symbol,source,sha256
 0x00642B30,35,?Side_Scheme@ProgressScreenClass@@QBEPAVColorScheme@@XZ,src/progress.cpp,ac110459f8f641dd861b74f30ce4cd1b004e1f4bfbb39cbbc3af0385a02178b8
 0x00642B60,78,?Loading_Scheme@ProgressScreenClass@@QBEPAVColorScheme@@XZ,src/progress.cpp,64a2e1ba1cc589837543cbfe85170f6b616b378f61cc6574b1635755b6361d4e
 0x00642BB0,108,?Player_Scheme@ProgressScreenClass@@QAEPAVColorScheme@@H@Z,src/progress.cpp,774c1e3d9ad0a67a40a3969b7c35ed5bb2cf3234bb02c78f7672bdc920ba2d6b
-0x00642C20,93,?Set_Graphic_Data@ProgressScreenClass@@QAEXPBD0H@Z,src/progress.cpp,06e4b56ee8ed292a25180824ec2b0aed93dab67feeab2b845240c4ab3372a58f
+0x00642C20,93,?Set_Graphic_Data@ProgressScreenClass@@QAEXPBD0PAVConvertClass@@@Z,src/progress.cpp,06e4b56ee8ed292a25180824ec2b0aed93dab67feeab2b845240c4ab3372a58f
 0x00642C80,358,?Set_Layout@ProgressScreenClass@@QAEXVPoint2D@@PBG_N2@Z,src/progress.cpp,2b182d01561a738d2be44a93d0d80a854d1b5234748277e147a1da17f78be9c6
 0x00642DF0,10,?Set_Field78@ProgressScreenClass@@QAEXH@Z,src/progress.cpp,c6567f68d714fb4c5945f6e94fd846cf1163ed7ec506509591b338434947c273
 0x00642E00,63,?Bar_Size@ProgressScreenClass@@QAEXPAH0@Z,src/progress.cpp,89d79dec05e2adbb86ad05f24a4001a86c65469948a835bce252f9f4e0ed36c8
@@ -17178,7 +17178,7 @@ address,size,symbol,source,sha256
 0x00752290,174,?Speech_Init@@YIHXZ,src/vox.cpp,cc9ebc075e3831e6a0b3cd44b771c5a14cde156fd617cdca886fabe50eb2c35a
 0x00752340,42,?Speech_Shutdown@@YIXXZ,src/vox.cpp,a00d5345a08b0b6237cda6f185499b3f368b79c570ed292136c3927258bf233f
 0x00752370,237,?Flush_Speech@@YIXXZ,src/vox.cpp,573c7d79ab9912e16b26291f9fc7d5c0d7f4715364d5049c4eb5103710ef881c
-0x00752460,32,?FUN_00752460@@YIPBDH@Z,src/vox.cpp,ef12bced7e9048e5ac0009e63fef8726567dfe9458f1c8483196b8cb7d0b4766
+0x00752460,32,?Speech_Name@@YIPBDW4VoxType@@@Z,src/vox.cpp,ef12bced7e9048e5ac0009e63fef8726567dfe9458f1c8483196b8cb7d0b4766
 0x00752480,260,?PlayIndex@VoxClass@@SIXHHH@Z,src/vox.cpp,97aba7728901df9046ba1e0215710cc3b0883c1272d6c4a9e4ed340a7fcb9cce
 0x00752590,227,?Speech_Enqueue@@YIXPAVVoxClass@@HH@Z,src/vox.cpp,249646c50b13e64948d11b5d1b7ac0dcc34da974506fe7bbe74f2970358c419d
 0x00752680,126,?Speech_Find@@YIPAUVoxNode@@PAVVoxClass@@@Z,src/vox.cpp,f4e4845f64e1055d77dd591043003a99f820a7494e923fe95408ac33a2b4d166
@@ -17197,7 +17197,7 @@ address,size,symbol,source,sha256
 0x00752DB0,584,?LoadFromINI@VoxClass@@QAE_NAAVINIClass@@@Z,src/vox.cpp,3ab0366ca31d0ff8796e018569b1403453c0338adcfafb3b314b398337c7fbd2
 0x00753000,416,?FUN_00753000@@YIXAAVINIClass@@@Z,src/vox.cpp,2519f3b587f34db0d657b0047d1901dc87a139ac872f50773814b117d5684fe2
 0x007531A0,162,?Speech_Free_All@@YIXXZ,src/vox.cpp,69ca85d1a8f9a84be70b946c421a193246031024e935e52c7ce1bcdc041c9c96
-0x00753250,67,?FUN_00753250@@YIHPBD@Z,src/vox.cpp,9a785b8a3856bbc7487faf9f04b877d5d56b0f448af70806d81ba94eabb2effa
+0x00753250,67,?Vox_From_Name@@YI?AW4VoxType@@PBD@Z,src/vox.cpp,9a785b8a3856bbc7487faf9f04b877d5d56b0f448af70806d81ba94eabb2effa
 0x007532A0,33,?Is_Speech_Finished@@YI_NH@Z,src/vox.cpp,971c5484d09c3f20a0a5dec48d97b01a215ff86e9f957aa1f35515e4dbd25283
 0x007532D0,86,?FUN_007532D0@@YIPAVVoxClass@@PBD@Z,src/vox.cpp,1da3bbfa53de1273a3d9fc8db2b52a3a90f02dd0bfc64a43841f124f42877b25
 0x00753330,28,?Vox_Name@@YIPBDW4VoxType@@@Z,src/vox.cpp,a1ab96d2b71a1a29f05064937910cf96f3cab43a8ddef911179c12f58ec1ea52
@@ -18249,7 +18249,7 @@ address,size,symbol,source,sha256
 0x00777BB0,116,?Build_Version_String@@YIPADPADH@Z,src/winstub.cpp,e7669ebfb6d63592ade8227d83206edb2fd3c5952eba22131a99cf4eb51cae69
 0x00777C30,461,?Create_Main_Window@@YIXPAUHINSTANCE__@@HHH@Z,src/winstub.cpp,5c70cc74929b1e676639dfb5c61c17a50bd62d17c64344cb2cfcb1a209cc59c5
 0x00777E00,51,?CancelIMEComposition@OwnerDraw@@YIXXZ,src/winstub.cpp,5a26fea4648ef95d4349cf4369d7a866350265de920241c7d3aea9caef1b374c
-0x00777E40,94,?IME_Get_Candidate_Text@@YIXPAXIPADH@Z,src/winstub.cpp,7d0124512570182f4c6884ac48c545f67b55922842d52322e362e6f8d7be6c50
+0x00777E40,94,?IME_Get_Candidate_Text@@YIXKIPADH@Z,src/winstub.cpp,7d0124512570182f4c6884ac48c545f67b55922842d52322e362e6f8d7be6c50
 0x00777EA0,232,?UpdateIMECompositionString@OwnerDraw@@YIXXZ,src/winstub.cpp,3ad153fff7775c3b5a4f3ba86a5961d40a361a9a206e80cd02af58a68e8ae14b
 0x00777F90,158,?IME_Send_Result@@YIXPAUHWND__@@@Z,src/winstub.cpp,ee7eddd7339abd6d4e567ac63ea942d63b15efc1a7d5253a6837e7136a3224ec
 0x00778030,236,?ServiceIMEMessage@OwnerDraw@@YIHPAUHWND__@@IIJ@Z,src/winstub.cpp,eb838f2db602122e3ae29314e25ada83b9ac3e0c202731f456a9a5dcb095d7e9

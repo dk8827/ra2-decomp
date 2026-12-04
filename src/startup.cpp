@@ -989,7 +989,8 @@ extern VirtualObject * DAT_00884E70;
 extern VirtualObject * DAT_00884E74;
 extern VirtualObject * DAT_00884E78;
 extern VirtualObject * DAT_00887320;
-extern VirtualObject * DAT_0089DDC0;
+#include "bsurface.h"
+extern BSurface * CloakingSurface;
 extern ConvertClass * EightBitDrawer;
 extern unsigned char * DAT_0089DDBC;
 extern HINSTANCE DAT_0089F974;
@@ -997,8 +998,6 @@ void Speech_Free_All(void);
 void Delete_All_Objects(void);
 void SHPFreeAll(void);
 void SHPUnloadAll(void);
-void FUN_005FF800(void);
-void FUN_0053D550(void);
 void FUN_0065FD50(void);
 void FUN_006D0270(MouseClass *);
 void SchemeLibrary_Destroy(void);
@@ -1064,8 +1063,8 @@ void __cdecl Prog_End(void)
 	RA2MDINI.Clear();
 	RA2MDINI.Clear();
 
-	FUN_005FF800();
-	FUN_0053D550();
+	SpotLightClass::Clear_All();
+	IonBlastClass::Clear_All();
 	if (MouseCursor != NULL) {
 		delete MouseCursor;
 		MouseCursor = NULL;
@@ -1128,9 +1127,9 @@ void __cdecl Prog_End(void)
 		delete EightBitSurface;
 		EightBitSurface = NULL;
 	}
-	if (DAT_0089DDC0 != NULL) {
-		delete DAT_0089DDC0;
-		DAT_0089DDC0 = NULL;
+	if (CloakingSurface != NULL) {
+		delete CloakingSurface;
+		CloakingSurface = NULL;
 	}
 	if (DAT_0089DDBC != NULL) {
 		delete DAT_0089DDBC;
