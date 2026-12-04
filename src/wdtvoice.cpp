@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "vox.h"
 
 #include "_mixfile.h"
 #include "ccfile.h"
@@ -15,6 +16,7 @@
 #include "ini.h"
 #include "mixfile.h"
 #include "wdtnet.h"
+#include "wdtfaction.h"
 #include "geometry.h"
 
 #include <math.h>
@@ -57,6 +59,8 @@ extern void * AudioGetDevice(void);
 void __fastcall Parse_Index_List(Wstring const & text, VOICEINDEX_LIST & list);
 bool __fastcall WDT_Make_Sound_Filename(int side, int index, Wstring & out);
 bool __fastcall WDT_Random_Pick_Sound_Filename(int side, VOICEINDEX_LIST & list, Wstring & out);
+
+VoxType __fastcall Vox_From_Name(char const * name);
 
 // FUNCTION: GAMEMD 0x00770270
 // WorldDominationTour::YRVoices::YRVoices
@@ -107,7 +111,7 @@ void YRVoices::Init(INIClass const & ini, Wstring const & section)
 // WorldDominationTour::YRVoices::Init_Standalone
 void YRVoices::Init_Standalone(INIClass const & ini, Wstring const & section, int voice, Wstring const & name)
 {
-	Wstring entry = operator+(*FUN_007AF2A0(Side), name);
+	Wstring entry = operator+(WDT_Faction_Name(Side), name);
 	Wstring result;
 	{
 		Wstring none("");
@@ -209,8 +213,6 @@ bool YRVoices::Category::Pick_Emphasis_Sound(int side, int outcome, Wstring & ou
 }
 
 extern bool FUN_007529E0(void);
-extern int __fastcall FUN_00753250(char const * name);
-extern void __fastcall FUN_00752480(int index, int position, int flags);
 
 extern char DAT_00889F64[];
 
@@ -218,7 +220,7 @@ extern char DAT_00889F64[];
 // WorldDominationTour::YRVoices::Category::Read_Voiceover
 void YRVoices::Category::Read_Voiceover(INIClass const & ini, Wstring const & section, int side, int outcome, Wstring const & name)
 {
-	Wstring entry = operator+(*FUN_007AF2A0(side), Name).operator+(name);
+	Wstring entry = operator+(WDT_Faction_Name(side), Name).operator+(name);
 	Wstring result;
 	{
 		Wstring none(DAT_00889F64);
@@ -287,7 +289,7 @@ void YRVoices::Advance(void)
 			}
 		}
 		if (QueuedSamples.Count() > 0) {
-			FUN_00752480(FUN_00753250(QueuedSamples[0].get()), -1, -1);
+			VoxClass::PlayIndex(Vox_From_Name(QueuedSamples[0].get()), -1, -1);
 			IsIdle = false;
 		} else {
 			QueuedSampleCount = 0;

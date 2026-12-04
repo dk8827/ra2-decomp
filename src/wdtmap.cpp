@@ -7,6 +7,7 @@
 
 #include "ini.h"
 #include "wdtnet.h"
+#include "wdtfaction.h"
 
 #include <cstdio>
 #include <math.h>
@@ -27,7 +28,7 @@ extern char DAT_00889F64[];
 
 extern bool DAT_008487BC;
 extern bool DAT_008487BD;
-void __fastcall FUN_0072E450(Surface * surface, Rect * rect, int flag);
+void __fastcall FUN_0072E450(Surface * surface, Rect const * rect, bool flag);
 
 class MSFrameAnim : public MSAnim
 {
@@ -167,7 +168,7 @@ void Map::Load(INIClass const & ini, Selection * selection, bool value)
 	ini.Get_String("MAPS", Wstring_FromInt(ID), "", name);
 
 	Wstring section;
-	ini.Get_String(name, *FUN_007AF2A0(Faction), "", section);
+	ini.Get_String(name, WDT_Faction_Name(Faction), "", section);
 
 	Wstring art;
 	bool found = ini.Get_String(section, "Art_" + Wstring_FromInt(VideoModeWidth), "", art) > 0;

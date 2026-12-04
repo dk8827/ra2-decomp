@@ -11531,7 +11531,7 @@ address,name,result,size,source,symbol
 0x00642B30,ProgressScreenClass::Side_Scheme,MATCH,35,src/progress.cpp,?Side_Scheme@ProgressScreenClass@@QBEPAVColorScheme@@XZ
 0x00642B60,ProgressScreenClass::Loading_Scheme,MATCH,78,src/progress.cpp,?Loading_Scheme@ProgressScreenClass@@QBEPAVColorScheme@@XZ
 0x00642BB0,ProgressScreenClass::Player_Scheme,MATCH,108,src/progress.cpp,?Player_Scheme@ProgressScreenClass@@QAEPAVColorScheme@@H@Z
-0x00642C20,ProgressScreenClass::Set_Graphic_Data,MATCH,93,src/progress.cpp,?Set_Graphic_Data@ProgressScreenClass@@QAEXPBD0H@Z
+0x00642C20,ProgressScreenClass::Set_Graphic_Data,MATCH,93,src/progress.cpp,?Set_Graphic_Data@ProgressScreenClass@@QAEXPBD0PAVConvertClass@@@Z
 0x00642C80,ProgressScreenClass::Set_Layout,MATCH,358,src/progress.cpp,?Set_Layout@ProgressScreenClass@@QAEXVPoint2D@@PBG_N2@Z
 0x00642DF0,ProgressScreenClass::Set_Field78,MATCH,10,src/progress.cpp,?Set_Field78@ProgressScreenClass@@QAEXH@Z
 0x00642E00,ProgressScreenClass::Bar_Size,MATCH,63,src/progress.cpp,?Bar_Size@ProgressScreenClass@@QAEXPAH0@Z
@@ -16846,7 +16846,7 @@ address,name,result,size,source,symbol
 0x00752290,Speech_Init,MATCH,174,src/vox.cpp,?Speech_Init@@YIHXZ
 0x00752340,Speech_Shutdown,MATCH,42,src/vox.cpp,?Speech_Shutdown@@YIXXZ
 0x00752370,Flush_Speech,MATCH,237,src/vox.cpp,?Flush_Speech@@YIXXZ
-0x00752460,FUN_00752460,MATCH,32,src/vox.cpp,?FUN_00752460@@YIPBDH@Z
+0x00752460,Speech_Name,MATCH,32,src/vox.cpp,?Speech_Name@@YIPBDW4VoxType@@@Z
 0x00752480,VoxClass::PlayIndex,MATCH,260,src/vox.cpp,?PlayIndex@VoxClass@@SIXHHH@Z
 0x00752590,Speech_Enqueue,MATCH,227,src/vox.cpp,?Speech_Enqueue@@YIXPAVVoxClass@@HH@Z
 0x00752680,Speech_Find,MATCH,126,src/vox.cpp,?Speech_Find@@YIPAUVoxNode@@PAVVoxClass@@@Z
@@ -16865,7 +16865,7 @@ address,name,result,size,source,symbol
 0x00752DB0,VoxClass::LoadFromINI,MATCH,584,src/vox.cpp,?LoadFromINI@VoxClass@@QAE_NAAVINIClass@@@Z
 0x00753000,FUN_00753000,MATCH,416,src/vox.cpp,?FUN_00753000@@YIXAAVINIClass@@@Z
 0x007531A0,Speech_Free_All,MATCH,162,src/vox.cpp,?Speech_Free_All@@YIXXZ
-0x00753250,FUN_00753250,MATCH,67,src/vox.cpp,?FUN_00753250@@YIHPBD@Z
+0x00753250,Vox_From_Name,MATCH,67,src/vox.cpp,?Vox_From_Name@@YI?AW4VoxType@@PBD@Z
 0x007532A0,Is_Speech_Finished,MATCH,33,src/vox.cpp,?Is_Speech_Finished@@YI_NH@Z
 0x007532D0,FUN_007532D0,MATCH,86,src/vox.cpp,?FUN_007532D0@@YIPAVVoxClass@@PBD@Z
 0x00753330,Vox_Name,MATCH,28,src/vox.cpp,?Vox_Name@@YIPBDW4VoxType@@@Z
@@ -18029,7 +18029,7 @@ address,name,result,size,source,symbol
 0x00777BB0,Build_Version_String,MATCH,116,src/winstub.cpp,?Build_Version_String@@YIPADPADH@Z
 0x00777C30,Create_Main_Window,MATCH,461,src/winstub.cpp,?Create_Main_Window@@YIXPAUHINSTANCE__@@HHH@Z
 0x00777E00,OwnerDraw::CancelIMEComposition,MATCH,51,src/winstub.cpp,?CancelIMEComposition@OwnerDraw@@YIXXZ
-0x00777E40,IME_Get_Candidate_Text,MATCH,94,src/winstub.cpp,?IME_Get_Candidate_Text@@YIXPAXIPADH@Z
+0x00777E40,IME_Get_Candidate_Text,MATCH,94,src/winstub.cpp,?IME_Get_Candidate_Text@@YIXKIPADH@Z
 0x00777EA0,OwnerDraw::UpdateIMECompositionString,MATCH,232,src/winstub.cpp,?UpdateIMECompositionString@OwnerDraw@@YIXXZ
 0x00777F90,IME_Send_Result,MATCH,158,src/winstub.cpp,?IME_Send_Result@@YIXPAUHWND__@@@Z
 0x00778030,OwnerDraw::ServiceIMEMessage,MATCH,236,src/winstub.cpp,?ServiceIMEMessage@OwnerDraw@@YIHPAUHWND__@@IIJ@Z
