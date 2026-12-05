@@ -4,7 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "msanim.h"
+#include "msbinkanim.h"
 #include "_mixfile.h"
 #include "_palette.h"
 #include "_surface.h"
@@ -434,16 +434,16 @@ bool MSOverlayAnim::Has_Finished(void) const
 }
 
 // FUNCTION: GAMEMD 0x005CC760
-MSBinkAnim::MSBinkAnim(Wstring const & text, int width, MS_ANIM_LIST * vector, Rect const & rect, bool persistent) :
+MSBinkAnim::MSBinkAnim(Wstring const & text, Surface * draw_surface, MS_ANIM_LIST * vector, Rect const & rect, bool persistent) :
 	MSAnim(rect.X, rect.Y),
 	Text(NULL),
-	Width(width),
+	DrawSurface(draw_surface),
 	Area(rect),
 	Anims(vector),
 	Persistent(persistent)
 {
 	if (text.length() > 0) {
-		Text = new MSTextLayout(text.text(), width);
+		Text = new BinkHandle(text.text(), draw_surface);
 		Text->Set_Position(rect.X, rect.Y);
 	}
 }
@@ -466,7 +466,7 @@ Rect MSBinkAnim::Get_Rect(void) const
 // FUNCTION: GAMEMD 0x005CC880
 bool MSBinkAnim::Has_Finished(void) const
 {
-	return(Text == NULL || Text->Is_Complete());
+	return(Text == NULL || Text->FUN_00432C50());
 }
 
 // FUNCTION: GAMEMD 0x005CC8A0
@@ -479,7 +479,7 @@ bool MSBinkAnim::Advance(Surface * surface, Rect & rect)
 		return(true);
 	}
 
-	if (!Text->Is_Complete() && Text->Is_Dirty()) {
+	if (!Text->FUN_00432C50() && Text->Render_Frame()) {
 		Redraw(surface, NULL);
 		rect = Area;
 		int my_id = Anims->ID(this);
@@ -490,7 +490,7 @@ bool MSBinkAnim::Advance(Surface * surface, Rect & rect)
 		}
 	}
 
-	return(Text->Is_Complete() && !Persistent);
+	return(Text->FUN_00432C50() && !Persistent);
 }
 
 // FUNCTION: GAMEMD 0x005CC970

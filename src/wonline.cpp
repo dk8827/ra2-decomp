@@ -4642,7 +4642,6 @@ int __fastcall Pick_Lobby(bool flag)
 	wchar_t wide_name[32];
 	char def[32];
 	char entry[32];
-	int i;
 
 	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
 		memset(buf, 0, sizeof(buf));
@@ -4670,7 +4669,7 @@ int __fastcall Pick_Lobby(bool flag)
 
 	Wstring lobby = Wstring("Lob_41_") + Wstring_FromInt(g_CurrentLobby, 1);
 
-	for (i = 0; i < count; i++) {
+	for (int i = 0; i < count; i++) {
 		g_UserChannels.get(chan, i);
 		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
 			if (wcscmp(g_Lobbies[i], wide_name) == 0) {
@@ -4691,16 +4690,16 @@ int __fastcall Pick_Lobby(bool flag)
 
 	int best = -1;
 	unsigned int fewest = 10000;
-	for (i = 0; i < count; i++) {
-		g_UserChannels.get(chan, i);
+	for (int j = 0; j < count; j++) {
+		g_UserChannels.get(chan, j);
 		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
-			if (wcsncmp(g_Lobbies[i], wide_name, wcslen(wide_name)) == 0) {
+			if (wcsncmp(g_Lobbies[j], wide_name, wcslen(wide_name)) == 0) {
 				if (!flag || (int)chan.currentUsers <= user_cap) {
 					Set_Lobby_Number(chan);
-					return i;
+					return j;
 				}
 				if (chan.currentUsers < fewest) {
-					best = i;
+					best = j;
 					fewest = chan.currentUsers;
 				}
 			} else {
@@ -4710,10 +4709,10 @@ int __fastcall Pick_Lobby(bool flag)
 		if (strncmp((char *)chan.name, "Lob_41_", strlen("Lob_41_")) == 0) {
 			if (!flag || (int)chan.currentUsers <= user_cap) {
 				Set_Lobby_Number(chan);
-				return i;
+				return j;
 			}
 			if (chan.currentUsers < fewest) {
-				best = i;
+				best = j;
 				fewest = chan.currentUsers;
 			}
 		}
