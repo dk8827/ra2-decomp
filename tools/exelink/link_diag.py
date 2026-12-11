@@ -595,6 +595,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             objects = native_storage_constants.stage(
                 objects, out, paths.ROOT / "data/native_storage_layout.json", profile)
             objects = native_storage_companions.stage(objects, out, rows, read_retail)
+            import native_options_tables
+
+            objects = native_options_tables.stage(objects, out, read_retail)
         if read_retail is not None:
             import native_mapgen_literal
 
