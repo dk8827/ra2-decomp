@@ -574,6 +574,7 @@ void ParticleSystemClass::Railgun_AI(void)
 // FUNCTION: GAMEMD 0x0062F9A0
 void ParticleSystemClass::Fire_AI(void)
 {
+	static const int _flame_sway = 12;
 	int i;
 
 	for (i = SystemParticles.Count()-1; i >= 0; i--) {
@@ -623,7 +624,7 @@ void ParticleSystemClass::Fire_AI(void)
 			divisor = 1;
 		}
 
-		int offset = (int)((double)(12 * SineTable[index]) / ((float)divisor * 3.0f));
+		int offset = (int)((double)(_flame_sway * SineTable[index]) / ((float)divisor * 3.0f));
 
 		FacingType face = Facing_Between_Points(Get_Coord(), SpawnCoord);
 

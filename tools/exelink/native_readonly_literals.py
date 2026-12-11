@@ -141,7 +141,7 @@ def separate(mapgen, starts, read_retail):
     if len(sections) != 1:
         return False
     section, = sections
-    if len(section.data) not in (368, 516):
+    if len(section.data) not in (368, 516, 532):
         return False
     payload = bytearray(section.data)
     for function, address, va, old, new in MAPGEN_LITERALS:
