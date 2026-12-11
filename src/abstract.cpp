@@ -18,6 +18,11 @@
 #include "rect.h"
 #include "geometry.h"
 
+class Mouse;
+class ZBuffer;
+Mouse * MouseCursor;
+ZBuffer * DepthBuffer;
+
 // SYNTHETIC: GAMEMD 0x0040FF40 SYMBOL
 // _$E6
 // SYNTHETIC: GAMEMD 0x0040FF60 SYMBOL

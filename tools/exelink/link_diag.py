@@ -595,6 +595,12 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             objects = native_storage_constants.stage(
                 objects, out, paths.ROOT / "data/native_storage_layout.json", profile)
             objects = native_storage_companions.stage(objects, out, rows, read_retail)
+            import native_ownrdraw_storage
+
+            objects = native_ownrdraw_storage.stage(objects, out, read_retail)
+            import native_atl_version
+
+            objects = native_atl_version.stage(objects, out, read_retail)
             import native_options_tables
 
             objects = native_options_tables.stage(objects, out, read_retail)
@@ -602,6 +608,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             import native_mapgen_literal
 
             objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
+            if crt_layout is not None and placement is not None:
+                import native_writable_balance
+
+                objects = native_writable_balance.stage(objects, out, placement, read_retail)
     lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
     # The original's tail starts with the game's import thunks, then the runtime.
     dxguid = paths.dxguid_override()
