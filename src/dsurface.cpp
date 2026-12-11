@@ -1392,6 +1392,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 // FUNCTION: GAMEMD 0x004BDF00
 bool DSurface::DrawRGBMultiplyingLine(Rect const & cliprect, Point2D const & startpoint, Point2D const & endpoint, RGBClass const & color, float intensity, int start_depth, int end_depth)
 {
+	static const int _blend_shift = 7;
 	static const int _minimum_color = 8;
 	int r = (int)(color.Get_Red() * intensity);
 	int g = (int)(color.Get_Green() * intensity);
@@ -1519,7 +1520,7 @@ bool DSurface::DrawRGBMultiplyingLine(Rect const & cliprect, Point2D const & sta
 				int alpha = *abuffer;
 				if (z < *zbuffer) {
 					rgb = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + offset));
-					*(unsigned short *)((char *)buffer + offset) = (unsigned short)Brighten_Hicolor_Pixel(&rgb, (alpha * r) >> 7, (alpha * g) >> 7, (alpha * b) >> 7);
+					*(unsigned short *)((char *)buffer + offset) = (unsigned short)Brighten_Hicolor_Pixel(&rgb, (alpha * r) >> _blend_shift, (alpha * g) >> _blend_shift, (alpha * b) >> _blend_shift);
 				}
 
 				if (xdelta > 0) {
@@ -1563,7 +1564,7 @@ bool DSurface::DrawRGBMultiplyingLine(Rect const & cliprect, Point2D const & sta
 				int alpha = *abuffer;
 				if (z < *zbuffer) {
 					rgb = Deconstruct_Hicolor_Pixel(*((unsigned short *)buffer + i));
-					*((unsigned short *)buffer + i) = (unsigned short)Brighten_Hicolor_Pixel(&rgb, (alpha * r) >> 7, (alpha * g) >> 7, (alpha * b) >> 7);
+					*((unsigned short *)buffer + i) = (unsigned short)Brighten_Hicolor_Pixel(&rgb, (alpha * r) >> _blend_shift, (alpha * g) >> _blend_shift, (alpha * b) >> _blend_shift);
 				}
 
 				if (ydelta > 0) {
@@ -1606,7 +1607,7 @@ bool DSurface::DrawRGBMultiplyingLine(Rect const & cliprect, Point2D const & sta
 				int alpha = *abuffer;
 				if (z < *zbuffer) {
 					rgb = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + offset));
-					*(unsigned short *)((char *)buffer + offset) = (unsigned short)Brighten_Hicolor_Pixel(&rgb, (alpha * r) >> 7, (alpha * g) >> 7, (alpha * b) >> 7);
+					*(unsigned short *)((char *)buffer + offset) = (unsigned short)Brighten_Hicolor_Pixel(&rgb, (alpha * r) >> _blend_shift, (alpha * g) >> _blend_shift, (alpha * b) >> _blend_shift);
 				}
 
 				if (xdelta > 0) {
@@ -1692,7 +1693,8 @@ int __fastcall Brighten_Hicolor_Pixel(RGBClass const * rgb, int red_add, int gre
 
 static inline int Alpha_Hicolor_Pixel(RGBClass const & rgb, int v, int inv_alpha, int red, int green, int blue)
 {
-	return(DSurface::Build_Hicolor_Pixel(((((rgb.Get_Red() * inv_alpha) >> 8) + red) * v) >> 7, ((((rgb.Get_Green() * inv_alpha) >> 8) + green) * v) >> 7, ((((rgb.Get_Blue() * inv_alpha) >> 8) + blue) * v) >> 7));
+	static const int _trail_shift = 7;
+	return(DSurface::Build_Hicolor_Pixel(((((rgb.Get_Red() * inv_alpha) >> 8) + red) * v) >> _trail_shift, ((((rgb.Get_Green() * inv_alpha) >> 8) + green) * v) >> _trail_shift, ((((rgb.Get_Blue() * inv_alpha) >> 8) + blue) * v) >> _trail_shift));
 }
 
 // FUNCTION: GAMEMD 0x004BEAC0
@@ -2095,6 +2097,7 @@ bool DSurface::Draw_Ping_Pong_Gradient_Line(Rect const & cliprect, Point2D const
 // FUNCTION: GAMEMD 0x004BFD30
 bool DSurface::Draw_Depth_Shaded_Line(Rect const & cliprect, Point2D const & startpoint, Point2D const & endpoint, unsigned color, int start_depth, int end_depth, bool write_depth)
 {
+	static const int _shade_shift = 7;
 	Rect clipped_rect = Intersect(cliprect, Get_Rect());
 	if (clipped_rect.Width == 0 && clipped_rect.Height == 0) {
 		return(false);
@@ -2232,7 +2235,7 @@ bool DSurface::Draw_Depth_Shaded_Line(Rect const & cliprect, Point2D const & sta
 				int v = *abuffer;
 				if (z < *zbuffer && v != 0) {
 					if (v != 127) {
-						*(unsigned short *)((char *)buffer + offset) = (unsigned short)((((red * v) >> 7 >> RedLeft) << RedRight) | (((green * v) >> 7 >> GreenLeft) << GreenRight) | (((blue * v) >> 7 >> BlueLeft) << BlueRight));
+						*(unsigned short *)((char *)buffer + offset) = (unsigned short)((((red * v) >> _shade_shift >> RedLeft) << RedRight) | (((green * v) >> _shade_shift >> GreenLeft) << GreenRight) | (((blue * v) >> _shade_shift >> BlueLeft) << BlueRight));
 					} else {
 						*(unsigned short *)((char *)buffer + offset) = (unsigned short)color;
 					}
@@ -2284,7 +2287,7 @@ bool DSurface::Draw_Depth_Shaded_Line(Rect const & cliprect, Point2D const & sta
 				int v = *abuffer;
 				if (z < *zbuffer && v != 0) {
 					if (v != 127) {
-						*(unsigned short *)((char *)buffer + 2 * i) = (unsigned short)((((red * v) >> 7 >> RedLeft) << RedRight) | (((green * v) >> 7 >> GreenLeft) << GreenRight) | (((blue * v) >> 7 >> BlueLeft) << BlueRight));
+						*(unsigned short *)((char *)buffer + 2 * i) = (unsigned short)((((red * v) >> _shade_shift >> RedLeft) << RedRight) | (((green * v) >> _shade_shift >> GreenLeft) << GreenRight) | (((blue * v) >> _shade_shift >> BlueLeft) << BlueRight));
 					} else {
 						*(unsigned short *)((char *)buffer + 2 * i) = (unsigned short)color;
 					}
@@ -2336,7 +2339,7 @@ bool DSurface::Draw_Depth_Shaded_Line(Rect const & cliprect, Point2D const & sta
 				int v = *abuffer;
 				if (z < *zbuffer && v != 0) {
 					if (v != 127) {
-						*(unsigned short *)((char *)buffer + offset) = (unsigned short)((((red * v) >> 7 >> RedLeft) << RedRight) | (((green * v) >> 7 >> GreenLeft) << GreenRight) | (((blue * v) >> 7 >> BlueLeft) << BlueRight));
+						*(unsigned short *)((char *)buffer + offset) = (unsigned short)((((red * v) >> _shade_shift >> RedLeft) << RedRight) | (((green * v) >> _shade_shift >> GreenLeft) << GreenRight) | (((blue * v) >> _shade_shift >> BlueLeft) << BlueRight));
 					} else {
 						*(unsigned short *)((char *)buffer + offset) = (unsigned short)color;
 					}

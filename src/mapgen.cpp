@@ -5176,6 +5176,7 @@ void MapGeneratorClass::Clear_Shore_Tiles(void)
 // FUNCTION: GAMEMD 0x0059C580
 void MapGeneratorClass::Seed_Water(void)
 {
+	static const int _water_seed_attempts = 10;
 	WorkingRegionID++;
 
 	bool river_seeded;
@@ -5186,7 +5187,7 @@ void MapGeneratorClass::Seed_Water(void)
 	if ((SeedData.MapType == 3 || SeedData.MapType == 4) && SeedData.WaterAmount > 20) {
 		i = 0;
 		river_seeded = false;
-		while (!river_seeded && i < 10) {
+		while (!river_seeded && i < _water_seed_attempts) {
 			river_seeded = Seed_River(Cell(0, 0), 0.0, 0);
 			i++;
 		}
@@ -5197,7 +5198,7 @@ void MapGeneratorClass::Seed_Water(void)
 
 	j = 0;
 	lake_seeded = false;
-	while (!lake_seeded && j < 10) {
+	while (!lake_seeded && j < _water_seed_attempts) {
 		lake_seeded = Seed_Lake(Cell(0, 0));
 		j++;
 	}
@@ -5209,6 +5210,7 @@ void MapGeneratorClass::Seed_Water(void)
 // FUNCTION: GAMEMD 0x0059C630
 void MapGeneratorClass::Vary_Water_Tiles(void)
 {
+	static const int _plain_water_variant = 1;
 	Map.Reset_Iterator();
 	CellClass * cptr = Map.Iterate();
 	while (cptr != NULL) {
@@ -5219,7 +5221,7 @@ void MapGeneratorClass::Vary_Water_Tiles(void)
 			if (east->ITType == IsometricTileTypeClass::WaterSet && east->SubTile == 0
 				&& south->ITType == IsometricTileTypeClass::WaterSet && south->SubTile == 0
 				&& southeast->ITType == IsometricTileTypeClass::WaterSet && southeast->SubTile == 0
-				&& Pick_Random_UInt(1, 10) != 1) {
+				&& Pick_Random_UInt(_plain_water_variant, 10) != _plain_water_variant) {
 				int pick = Pick_Random_UInt(0, 241);
 				int tile_index;
 				if (pick >= 240) {
@@ -5273,6 +5275,7 @@ void MapGeneratorClass::Clear_Region_Cells(int id, int new_id, int cell_height, 
 // FUNCTION: GAMEMD 0x0059C920
 bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 {
+	static const int _shore_border_size = 2;
 	unsigned char success = 1;
 	int spreadLimit = Get_Target_Water_Amount() - SeededWaterAmount;
 	if (spreadLimit <= 75)
@@ -5291,7 +5294,7 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 	if (origin == no_origin) {
 		for (int i = 0; i < gridSize; ++i)
 			MapRegionClass::Get_Cell_Data(i).Interior = 0;
-		Clear_Region_Border(0, 2, -2);
+		Clear_Region_Border(0, _shore_border_size, -2);
 		for (i = 0; i < gridSize; ++i) {
 			int storedRegion = MapRegionClass::Get_Cell_Data(i).RegionID;
 			if (storedRegion == 0 || storedRegion == WorkingRegionID)

@@ -53,7 +53,7 @@ RETAIL_FUNCTION_COMDATS = {"src/mpobserver.cpp"}
 # /Z7 retains named scalar constants in these original read-only blocks.
 RETAIL_CODEVIEW_SOURCES = {
     "src/anim.cpp", "src/dropship.cpp", "src/dsurface.cpp", "src/house.cpp",
-    "src/mapgen.cpp", "src/techno.cpp",
+    "src/mapgen.cpp", "src/partsys.cpp", "src/revent.cpp", "src/techno.cpp",
 }
 
 

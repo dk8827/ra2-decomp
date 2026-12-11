@@ -472,7 +472,8 @@ void Clear_Radar_Events(void)
 // FUNCTION: GAMEMD 0x00660B80
 void Remember_Radar_Event_Cell(Cell const & cell)
 {
-	DAT_00B04D88 = (DAT_00B04D88 + 1) % 8;
+	static const int _history_size = ARRAY_SIZE(DAT_00B04D48);
+	DAT_00B04D88 = (DAT_00B04D88 + 1) % _history_size;
 	DAT_00B04D48[DAT_00B04D88] = cell;
 	DAT_00B04DD8 = DAT_00B04D88;
 }

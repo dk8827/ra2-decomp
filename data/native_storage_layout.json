@@ -20,6 +20,21 @@
         "_?_minimum_color@?1??DrawRGBMultiplyingLine@DSurface@@UAE_NABV?$TRect@H@@ABVPoint2D@@1ABVRGBClass@@MHH@Z@4HB",
         20,
         4
+      ],
+      [
+        "_?_blend_shift@?1??DrawRGBMultiplyingLine@DSurface@@UAE_NABV?$TRect@H@@ABVPoint2D@@1ABVRGBClass@@MHH@Z@4HB",
+        24,
+        4
+      ],
+      [
+        "_?_trail_shift@?1??Alpha_Hicolor_Pixel@@YIHABVRGBClass@@HHHHH@Z@4HB",
+        28,
+        4
+      ],
+      [
+        "_?_shade_shift@?1??Draw_Depth_Shaded_Line@DSurface@@UAE_NABV?$TRect@H@@ABVPoint2D@@1IHH_N@Z@4HB",
+        32,
+        4
       ]
     ],
     "house.obj": [
@@ -256,183 +271,198 @@
         8
       ],
       [
-        "_?scale@?1??Get_Spread_Score@MapGeneratorClass@@QBENABVCell@@0H@Z@4MB",
+        "_?_water_seed_attempts@?1??Seed_Water@MapGeneratorClass@@QAEXXZ@4HB",
         296,
         4
       ],
       [
-        "_?_random_range@?1??Get_Spread_Score@MapGeneratorClass@@QBENABVCell@@0H@Z@4MB",
+        "_?_plain_water_variant@?1??Vary_Water_Tiles@MapGeneratorClass@@QAEXXZ@4HB",
         300,
         4
       ],
       [
-        "_?_step_weight@?1??Get_Spread_Score@MapGeneratorClass@@QBENABVCell@@0H@Z@4MB",
+        "_?_shore_border_size@?1??Seed_Lake@MapGeneratorClass@@QAE_NABVCell@@@Z@4HB",
         304,
         4
       ],
       [
-        "_?_minimum_length@?1??Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z@4HB",
+        "_?scale@?1??Get_Spread_Score@MapGeneratorClass@@QBENABVCell@@0H@Z@4MB",
+        308,
+        4
+      ],
+      [
+        "_?_random_range@?1??Get_Spread_Score@MapGeneratorClass@@QBENABVCell@@0H@Z@4MB",
         312,
         4
       ],
       [
-        "_?_raise_chance@?1??Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z@4NB",
+        "_?_step_weight@?1??Get_Spread_Score@MapGeneratorClass@@QBENABVCell@@0H@Z@4MB",
         316,
-        8
+        4
       ],
       [
-        "_?_waterfall_depth@?1??Place_Waterfall@MapGeneratorClass@@QAE_NHABVCell@@0HAA_NAAN2@Z@4HB",
+        "_?_minimum_length@?1??Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z@4HB",
         324,
         4
       ],
       [
-        "_?_seed_depth@?1??Place_Waterfall@MapGeneratorClass@@QAE_NHABVCell@@0HAA_NAAN2@Z@4HB",
+        "_?_raise_chance@?1??Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z@4NB",
         328,
+        8
+      ],
+      [
+        "_?_waterfall_depth@?1??Place_Waterfall@MapGeneratorClass@@QAE_NHABVCell@@0HAA_NAAN2@Z@4HB",
+        336,
+        4
+      ],
+      [
+        "_?_seed_depth@?1??Place_Waterfall@MapGeneratorClass@@QAE_NHABVCell@@0HAA_NAAN2@Z@4HB",
+        340,
         4
       ],
       [
         "_?_patch_depth@?1??Place_Waterfall@MapGeneratorClass@@QAE_NHABVCell@@0HAA_NAAN2@Z@4HB",
-        332,
+        344,
         4
       ],
       [
         "_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@@QAENABVCell@@0N@Z@4NB",
-        336,
+        348,
         8
       ],
       [
         "_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@@QAENABVCell@@0N@Z@4NB",
-        344,
+        356,
         8
       ],
       [
         "_?_large_water_region@?1??Init_Regions@MapGeneratorClass@@QAEXXZ@4HB",
-        352,
+        364,
         4
       ],
       [
         "_?_maximum_spread@?1??Init_Start_Points@MapGeneratorClass@@QAE_NXZ@4HB",
-        356,
-        4
-      ],
-      [
-        "_?_distance_scale@?CH@??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4NB",
-        360,
-        8
-      ],
-      [
-        "_?_min_patch@?1??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4HB",
         368,
         4
       ],
       [
-        "_?_random_range@?1??Get_Tiberium_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB",
+        "_?_distance_scale@?CH@??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4NB",
         372,
         8
       ],
       [
-        "_?scale@?1??Seed_Hill_Heights@MapGeneratorClass@@QAEXXZ@4NB",
+        "_?_min_patch@?1??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4HB",
         380,
-        8
-      ],
-      [
-        "_?_shore_growth@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4HB",
-        388,
         4
       ],
       [
-        "_?rough@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB",
+        "_?_random_range@?1??Get_Tiberium_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB",
+        384,
+        8
+      ],
+      [
+        "_?scale@?1??Seed_Hill_Heights@MapGeneratorClass@@QAEXXZ@4NB",
         392,
         8
       ],
       [
-        "_?green@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB",
+        "_?_shore_growth@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4HB",
         400,
+        4
+      ],
+      [
+        "_?rough@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB",
+        404,
+        8
+      ],
+      [
+        "_?green@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB",
+        412,
         8
       ],
       [
         "_?sand@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB",
-        408,
+        420,
         8
       ],
       [
         "_?rough@?1??Seed_Arctic_Vegetation@MapGeneratorClass@@QAEXXZ@4NB",
-        416,
+        428,
         8
       ],
       [
         "_?sand@?1??Seed_Arctic_Vegetation@MapGeneratorClass@@QAEXXZ@4NB",
-        424,
+        436,
         8
       ],
       [
         "_?_random_range@?1??Get_Forest_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB",
-        432,
+        444,
         8
       ],
       [
         "_?_random_range@?1??Get_Tile_Patch_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB",
-        440,
+        452,
         8
       ],
       [
         "_?_max_cells_per_building@?1??Generate_Urban_Buildings@MapGeneratorClass@@QAEXABV?$DynamicVectorClass@VCell@@@@@Z@4HB",
-        448,
+        460,
         4
       ],
       [
         "_?_min_cells_per_building@?1??Generate_Urban_Buildings@MapGeneratorClass@@QAEXABV?$DynamicVectorClass@VCell@@@@@Z@4HB",
-        452,
-        4
-      ],
-      [
-        "_?_random_range@?1??Get_Urban_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB",
-        456,
-        8
-      ],
-      [
-        "_?_clearance@?1??Is_Area_Cliff_Free@MapGeneratorClass@@SI_NABVCell@@@Z@4HB",
         464,
         4
       ],
       [
-        "_?_pavement_shapes@?1??Generate_Urban_Pavement@MapGeneratorClass@@QAEXAAV?$DynamicVectorClass@VCell@@@@@Z@4HB",
+        "_?_random_range@?1??Get_Urban_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB",
         468,
-        4
+        8
       ],
       [
-        "_?_site_attempts@?1??Generate_Rural_Areas@MapGeneratorClass@@QAEXXZ@4HB",
-        472,
-        4
-      ],
-      [
-        "_?_area_attempts@?1??Generate_Rural_Areas@MapGeneratorClass@@QAEXXZ@4HB",
+        "_?_clearance@?1??Is_Area_Cliff_Free@MapGeneratorClass@@SI_NABVCell@@@Z@4HB",
         476,
         4
       ],
       [
-        "_?_queue_capacity@?1??Generate_Rural_Roads@MapGeneratorClass@@QAE_NABVCell@@@Z@4HB",
+        "_?_pavement_shapes@?1??Generate_Urban_Pavement@MapGeneratorClass@@QAEXAAV?$DynamicVectorClass@VCell@@@@@Z@4HB",
         480,
         4
       ],
       [
-        "_?alternate_start_chance@?1??Find_Dirt_Road_Tile@MapGeneratorClass@@SI_NW4FacingType@@ABVCell@@HAAW4IsometricTileType@@AAV4@AAH@Z@4NB",
+        "_?_site_attempts@?1??Generate_Rural_Areas@MapGeneratorClass@@QAEXXZ@4HB",
         484,
-        8
+        4
       ],
       [
-        "_?_light_radius@?1??Generate_Lights@MapGeneratorClass@@QAEXXZ@4HB",
+        "_?_area_attempts@?1??Generate_Rural_Areas@MapGeneratorClass@@QAEXXZ@4HB",
+        488,
+        4
+      ],
+      [
+        "_?_queue_capacity@?1??Generate_Rural_Roads@MapGeneratorClass@@QAE_NABVCell@@@Z@4HB",
         492,
         4
       ],
       [
-        "_?_light_counts@?9??Generate_Lights@MapGeneratorClass@@QAEXXZ@4QBHB",
+        "_?alternate_start_chance@?1??Find_Dirt_Road_Tile@MapGeneratorClass@@SI_NW4FacingType@@ABVCell@@HAAW4IsometricTileType@@AAV4@AAH@Z@4NB",
         496,
+        8
+      ],
+      [
+        "_?_light_radius@?1??Generate_Lights@MapGeneratorClass@@QAEXXZ@4HB",
+        504,
+        4
+      ],
+      [
+        "_?_light_counts@?9??Generate_Lights@MapGeneratorClass@@QAEXXZ@4QBHB",
+        508,
         16
       ],
       [
         "?DAT_007ED990@@3NB",
-        512,
+        524,
         8
       ]
     ],
@@ -471,6 +501,45 @@
         "_?_default_tile_z_adjust@?1??Get_Z_Adjust@TechnoClass@@UBEHXZ@4HB",
         156,
         4
+      ]
+    ],
+    "partsys.obj": [
+      [
+        "_ISO_TILE_SIZE",
+        0,
+        8
+      ],
+      [
+        "_ONE_RAD",
+        8,
+        8
+      ],
+      [
+        "_?_flame_sway@?1??Fire_AI@ParticleSystemClass@@AAEXXZ@4HB",
+        16,
+        4
+      ]
+    ],
+    "revent.obj": [
+      [
+        "_ISO_TILE_SIZE",
+        0,
+        8
+      ],
+      [
+        "_ONE_RAD",
+        8,
+        8
+      ],
+      [
+        "_?_history_size@?1??Remember_Radar_Event_Cell@@YIXABVCell@@@Z@4HB",
+        16,
+        4
+      ],
+      [
+        "?RadarEventTable@@3QBURadarEventInfo@@B",
+        24,
+        272
       ]
     ]
   },
