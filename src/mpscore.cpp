@@ -119,8 +119,8 @@ void __fastcall FUN_005C9850(HWND dialog, int id, int value)
 	SendMessage(item, 0x4b2, 0, (LPARAM)text);
 }
 
-extern HouseClass * DAT_00AC1198;
-void __cdecl FUN_004068E0(char const * format, ...);
+extern HouseClass * ObserverHouse;
+#include "dbgprint.h"
 
 // FUNCTION: GAMEMD 0x005C98A0
 void MP_Tally_Scores(void)
@@ -129,7 +129,7 @@ void MP_Tally_Scores(void)
 	int count = Houses.Count();
 	for (int house = 0; house < count; house++) {
 		HouseClass * hptr = Houses[house];
-		if (!hptr || hptr->Class->IsMultiplayPassive == true || hptr == DAT_00AC1198) {
+		if (!hptr || hptr->Class->IsMultiplayPassive == true || hptr == ObserverHouse) {
 			continue;
 		}
 		int score_index = Session.NumScores++;
@@ -166,7 +166,7 @@ void MP_Tally_Scores(void)
 			int score = Session.Score[score_index].Score[0];
 			Session.Score[score_index].Score[0] = score + score / 2 + Scen->RandomNumber(score / 2, score);
 		}
-		FUN_004068E0("%hs: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",
+		DebugString("%hs: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",
 			Session.Score[score_index].Name,
 			Session.Score[score_index].Wins > 0 ? "Winner" : "Loser",
 			Session.Score[score_index].Scheme,
@@ -216,7 +216,7 @@ void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
 Surface * __fastcall FUN_005CA110(int index);
 
-static const int DAT_0082FD5C[8][5] = {
+static int DAT_0082FD5C[8][5] = {
 	{ 0x411, 0x419, 0x6a3, 0x6a5, 0x6a6 },
 	{ 0x412, 0x41a, 0x6a4, 0x6a7, 0x6a8 },
 	{ 0x413, 0x41b, 0x6a9, 0x6aa, 0x6ab },
@@ -226,8 +226,8 @@ static const int DAT_0082FD5C[8][5] = {
 	{ 0x417, 0x41f, 0x6b5, 0x6b6, 0x6b7 },
 	{ 0x418, 0x420, 0x6b8, 0x6b9, 0x6ba },
 };
-static const int DAT_0082FDFC[2] = { 0x790, 0x791 };
-static const int DAT_0082FE04[8] = { 0x78f, 0x792, 0x793, 0x794, 0x795, 0x796, 0x797, 0x798 };
+static int DAT_0082FDFC[2] = { 0x790, 0x791 };
+static int DAT_0082FE04[8] = { 0x78f, 0x792, 0x793, 0x794, 0x795, 0x796, 0x797, 0x798 };
 
 // FUNCTION: GAMEMD 0x005C9B10
 int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lparam)

@@ -89,10 +89,12 @@ extern float DAT_007E2AC8;
 #include "color.hh"
 #include "strategy.hh"
 
+EXTERN_C const IID IID_IHouse = {0x941582E0, 0x86DA, 0x11D1, {0xB7, 0x06, 0x00, 0xA0, 0x24, 0xDD, 0xAF, 0xD1}};
+
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
 namespace Unsorted { extern Cell CellSpreadTable[];  }
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 
 // SYNTHETIC: GAMEMD 0x004F4EE0 SYMBOL
@@ -1918,7 +1920,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool naval, boo
 					steps = 53;
 				}
 				if (flag) {
-					fptr->Production.Set_Stage(steps);
+					fptr->Set_Stage(steps);
 				}
 			}
 
@@ -2528,7 +2530,7 @@ bool HouseClass::Flag_Attach(UnitClass * object, bool set_home)
 extern BeaconManagerClass BeaconManager;
 bool DAT_00824410 = true;
 void __fastcall Planning_End(void);
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x004FC0B0
 void HouseClass::MPlayer_Defeated(void)
@@ -2583,25 +2585,25 @@ void HouseClass::MPlayer_Defeated(void)
 		if (WS_Top_Window_ID() == 0x73) {
 			Map.Update_Diplomacy_Rows(WS_Top_Window());
 		}
-		if (DAT_00AC1198 != PlayerPtr) {
+		if (ObserverHouse != PlayerPtr) {
 			swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 4995), UIName);
 			Session.Messages.Add_Message(NULL, 0, txt, Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			VoxClass::Play("EVA_YouHaveLost", -1, -1);
 		}
 		Map.Flag_To_Redraw();
-		FUN_004068E0("MPlayer_Defeated() - Player %s has been defeated (OBIWAN MODE)\n", (char const *)IniName);
+		DebugString("MPlayer_Defeated() - Player %s has been defeated (OBIWAN MODE)\n", (char const *)IniName);
 	} else {
 		if (!Class->IsMultiplayPassive) {
 			Houses[HeapID]->MapIsClear = true;
-			FUN_004068E0("MPlayer_Defeated: frame %d, house id %d, MapIsClear set to true\n", Frame, HeapID);
-			if (this != DAT_00AC1198) {
+			DebugString("MPlayer_Defeated: frame %d, house id %d, MapIsClear set to true\n", Frame, HeapID);
+			if (this != ObserverHouse) {
 				swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 5017), UIName);
 				Session.Messages.Add_Message(NULL, 0, txt, Scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 				VoxClass::Play("EVA_PlayerDefeated", -1, -1);
 			}
 			Map.Flag_To_Redraw();
 		}
-		FUN_004068E0("MPlayer_Defeated() - Opponent %s has been defeated\n", (char const *)IniName);
+		DebugString("MPlayer_Defeated() - Opponent %s has been defeated\n", (char const *)IniName);
 	}
 
 	num_alive = 0;
@@ -2615,7 +2617,7 @@ void HouseClass::MPlayer_Defeated(void)
 			num_alive++;
 		}
 	}
-	FUN_004068E0("MPlayer_Defeated() - Alive = %d, Humans = %d\n", num_alive, num_humans);
+	DebugString("MPlayer_Defeated() - Alive = %d, Humans = %d\n", num_alive, num_humans);
 
 	all_allies = true;
 	for (i = 0; i < Houses.Count(); i++) {
@@ -2640,9 +2642,9 @@ void HouseClass::MPlayer_Defeated(void)
 
 	if (all_allies) {
 		Session.SawGameCompletion = true;
-		FUN_004068E0("Saw game completion due to player defeat\n");
+		DebugString("Saw game completion due to player defeat\n");
 		num_alive = 1;
-		FUN_004068E0("MPlayer_Defeated() - All remaining players are allied\n");
+		DebugString("MPlayer_Defeated() - All remaining players are allied\n");
 	}
 
 	if (num_alive == 1 || num_humans == 0) {
@@ -2662,18 +2664,18 @@ void HouseClass::MPlayer_Defeated(void)
 					}
 				}
 				if (humans_left) {
-					FUN_004068E0("MPlayer_Defeated() - Allies win, Flag_To_Win\n");
+					DebugString("MPlayer_Defeated() - Allies win, Flag_To_Win\n");
 					PlayerPtr->Flag_To_Win(false);
 					return;
 				}
-				FUN_004068E0("MPlayer_Defeated() - Allies lost, Flag_To_Lose\n");
+				DebugString("MPlayer_Defeated() - Allies lost, Flag_To_Lose\n");
 				PlayerPtr->Flag_To_Lose(false);
 			} else {
-				FUN_004068E0("MPlayer_Defeated() - Flag_To_Lose\n");
+				DebugString("MPlayer_Defeated() - Flag_To_Lose\n");
 				PlayerPtr->Flag_To_Lose(false);
 			}
 		} else {
-			FUN_004068E0("MPlayer_Defeated() - Flag_To_Win\n");
+			DebugString("MPlayer_Defeated() - Flag_To_Win\n");
 			PlayerPtr->Flag_To_Win(false);
 		}
 	}
@@ -2819,7 +2821,7 @@ bool HouseClass::Flag_To_Lose(bool silent)
 			Map.Flag_To_Redraw();
 		} else if (Is_Player_Control()) {
 			TacticalMap->Set_Caption_Text(StringTable::LoadString("TXT_LOST", NULL, "D:\\ra2mdpost\\House.CPP", 5697), 3);
-			if (PlayerPtr != DAT_00AC1198) {
+			if (PlayerPtr != ObserverHouse) {
 				VoxClass::Play("EVA_YouHaveLost", -1, -1);
 			}
 			Map.Flag_To_Redraw();
@@ -5535,13 +5537,17 @@ void HouseClass::Mark_Scouted(HouseClass const * house)
 // FUNCTION: GAMEMD 0x005048A0
 void HouseClass::FUN_005048A0(int index)
 {
+	static const int _dummy_spacing = 3;
+	static const int _water_search_radius = 30;
+	static const int _yard_search_radius = 25;
+	static const int _minimum_water_zone = 3000;
 	int i;
 
 	Cell center = Get_Base_Center();
 	int zone = Map.Get_Cell_Zone(&center, MZONE_NORMAL, false);
 	Cell start = Map.Nearby_Location(center, SPEED_FOOT, zone, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true, Cell(0, 0));
 	int waterzone = -1;
-	if (Map.Find_Largest_Water_Zone(&waterzone) < 3000) {
+	if (Map.Find_Largest_Water_Zone(&waterzone) < _minimum_water_zone) {
 		Base.Nodes.Delete_Index(index);
 		NodeLogic_1F0 = false;
 		return;
@@ -5558,7 +5564,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 
 	DynamicVectorClass<Cell> cells;
-	Map.Find_Water_Cells_Around(&center, 25, 30, MZONE_WATER, waterzone, &cells, width, height);
+	Map.Find_Water_Cells_Around(&center, _yard_search_radius, _water_search_radius, MZONE_WATER, waterzone, &cells, width, height);
 	if (cells.Count() == 0) {
 		Base.Nodes.Delete_Index(index);
 		NodeLogic_1F0 = false;
@@ -5591,7 +5597,7 @@ void HouseClass::FUN_005048A0(int index)
 		} else {
 			path = NULL;
 		}
-		if (path != NULL && path->Length <= 25) {
+		if (path != NULL && path->Length <= _yard_search_radius) {
 			found = true;
 		} else {
 			cells.Delete_Index(0);
@@ -5618,7 +5624,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 
 	cell = last;
-	int counter = 2;
+	int counter = _dummy_spacing - 1;
 	int after = index - 1;
 	StructType dummy = STRUCT_NONE;
 	for (i = 0; i < Rule->BuildDummy.Count(); i++) {
@@ -5629,7 +5635,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 	for (i = first; i < path->Length; i++) {
 		if (counter == 0) {
-			counter = 3;
+			counter = _dummy_spacing;
 			Base.Nodes.Insert_After(BaseNodeClass(dummy, cell), after);
 			after++;
 		} else {
@@ -6121,20 +6127,21 @@ Cell Clamp_Cell(Rect const & bounds, Cell const & cell)
 // FUNCTION: GAMEMD 0x00506D50
 void HouseClass::Calculate_Defense_Values(BuildingClass const * building, int value, int * values, Rect const & area) const
 {
+	static const int _defense_radius = 6;
 	if (value <= 0) value = 1;
 
 	Cell center = building->PositionCoord.As_Cell();
 
-	int x_min = MAX(center.X - 6, area.X);
-	int x_max = MIN(area.X + area.Width, center.X + 6);
-	int y_min = MAX(center.Y - 6, area.Y);
-	int y_max = MIN(area.Y + area.Height, center.Y + 6);
+	int x_min = MAX(center.X - _defense_radius, area.X);
+	int x_max = MIN(area.X + area.Width, center.X + _defense_radius);
+	int y_min = MAX(center.Y - _defense_radius, area.Y);
+	int y_max = MIN(area.Y + area.Height, center.Y + _defense_radius);
 
 	for (int y = y_min; y < y_max; ++y) {
 		for (int x = x_min; x < x_max; ++x) {
 			int y_offset = y - center.Y;
 			double distance = fastmath::sqrt((double)((x - center.X) * (x - center.X) + y_offset * y_offset));
-			if (distance < 6.0) {
+			if (distance < _defense_radius) {
 				double adjusted_distance = distance;
 				int x_offset = x - area.X;
 				int area_y_offset = y - area.Y;
@@ -8066,7 +8073,7 @@ Cell HouseClass::PickIonCannonTarget(void)
 			} else if (Difficulty == DIFF_EASY) {
 				for (int j = 0; j < Factories.Count(); j++) {
 					FactoryClass * factory = Factories[j];
-					if (factory->Get_Object() == techno && factory->Production.Fetch_Rate() != 0 && !factory->IsSuspended) {
+					if (factory->Get_Object() == techno && factory->Fetch_Rate() != 0 && !factory->IsSuspended) {
 						valid = true;
 					}
 				}
