@@ -4332,7 +4332,7 @@ extern int SidebarWidth;
 #include "msanim.h"
 namespace OwnerDraw {
 extern SHPStruct *SmallButtonAnimShape;
-SHPStruct *SideButtonShape;
+extern SHPStruct *SideButtonShape;
 }
 extern Rect *DAT_00B0FC24;
 extern Rect *DAT_00B0FC4C;
@@ -6199,7 +6199,7 @@ void __fastcall DrawBeveledBorder(Surface & surface, Rect const & rect, int offs
 }
 
 namespace OwnerDraw {
-SHPStruct *CloseButtonShape;
+extern SHPStruct *CloseButtonShape;
 ConvertClass *GetSideButtonConvert(void);
 }
 ConvertClass *FUN_0072B050(void);
@@ -12828,3 +12828,12 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 
 // TEMPLATE: GAMEMD 0x00625A20
 // ?growVector@?$ArrayList@UColumnData@OwnerDraw@@@@AAEDXZ
+
+char const * DAT_00833658 = "RADTRANS.SHP";
+char const * DAT_0083365C = "BTRANSTP.SHP";
+char const * DAT_00833660 = "BTRANSMD.SHP";
+char const * DAT_00833664 = "BTRANSBT.SHP";
+char const * DAT_00833668 = "AMBTTN.SHP";
+char const * DAT_0083366C = "SMBTTN.SHP";
+char const * DAT_00833670 = "TMBTTN.SHP";
+char const * DAT_00833674 = "SDWRNANM.SHP";
