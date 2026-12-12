@@ -274,12 +274,12 @@ def place_vegetation(mapgen, raw, other_paths, starts, read_retail):
     move_readonly_after(mapgen, center, left)
 
 
-def compatible_owners(paths, selected):
+def compatible_owners(paths, selected, entries=SHARED):
     """Check that later objects cannot supply or silently reuse a retired copy."""
     positions = {path: i for i, path in enumerate(paths)}
     for path in paths:
         raw = path.read_bytes()
-        for source, alias, dest, existing, _, consumer, *_ in SHARED:
+        for source, alias, dest, existing, _, consumer, *_ in entries:
             check_alias = path not in (selected[source], selected[consumer]) and alias.encode() + b"\0" in raw
             check_owner = positions[path] < positions[selected[dest]] and existing.encode() + b"\0" in raw
             if not (check_alias or check_owner):
@@ -450,6 +450,47 @@ def order_bounce(raw, starts, read_retail):
     return reorder(raw, obj.coff, [slots])
 
 
+def infantry_controls(raw, read):
+    """Retain the unnamed DWORD between MasterDoControls and the first Infantry vtable."""
+    obj = Object(raw)
+    sections = [s for s in obj.coff.sections if s.name == ".rdata" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(sections) != 1:
+        return None
+    section, = sections
+    labels = {s.name: s.value for s in obj.coff.symbols if s.section == section.number and s.name != ".rdata"}
+    if (labels != {"_ISO_TILE_SIZE": 0, "_ONE_RAD": 8, "?INI_Name@InfantryClass@@0QBDB": 16,
+                   "?HumanShape@InfantryClass@@2QBHB": 20, "?MasterDoControls@InfantryClass@@0QBUDoStruct@@B": 148}
+            or len(section.data) != 148 + 42 * 4 or len(section.relocs) != 1
+            or section.data[:16] != read(0x007EAEE8, 16) or section.data[16:20] != bytes(4)
+            or section.data[20:] != read(0x007EAEFC, 296)):
+        return None
+    pointer, = section.relocs
+    name = obj.coff.by_index[pointer.symbol]
+    table = obj.externals.get("??_7InfantryClass@@6BINoticeSource@@@")
+    if (pointer.offset != 16 or pointer.type != REL_DIR32 or name.section <= 0 or name.value
+            or obj.coff.sections[name.section - 1].data != b"Infantry\0"
+            or read(0x007EAEF8, 4) != struct.pack("<I", 0x008173D0) or read(0x008173D0, 9) != b"Infantry\0"
+            or table is None or table.section <= section.number or table.value != 4):
+        return None
+    vtable = obj.coff.sections[table.section - 1]
+    # Base RA2 has the same word at 0x007A350C after 38 entries instead of 42.
+    # Neither game has a known reference or a source name for it.
+    word = struct.pack("<I", 16)
+    if ([(r.offset, r.type) for r in vtable.relocs] != [(0, REL_DIR32), (4, REL_DIR32)]
+            or obj.coff.by_index[vtable.relocs[0].symbol].name != "??_R4InfantryClass@@6BINoticeSource@@@"
+            or vtable.data != bytes(8)
+            or read(0x007EB024, 12) != word + struct.pack("<II", 0x00803300, 0x00410590)):
+        return None
+    definition = obj.section_definition(section)
+    aux = obj.records[definition.index + 1]
+    if (struct.unpack_from("<IHH", aux) != (len(section.data), 1, 0)
+            or any(r.symbol == definition.index for s in obj.coff.sections for r in s.relocs)):
+        return None
+    obj.data[section.number - 1] = section.data + word
+    struct.pack_into("<I", aux, 0, len(section.data) + len(word))
+    return obj
+
+
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
@@ -484,11 +525,16 @@ def stage(paths, out, rows, read_retail):
     raw = {name: p.read_bytes() for name, p in found.items()}
     objects = {name: Object(data) for name, data in raw.items()}
     if not separate(objects["mapgen.obj"], starts, read_retail):
-        if not share(objects, SHARED[1], starts, read_retail, keep_volume=True):
+        infantry = [p for p in paths if p.name == "infantry.obj"]
+        controls = infantry_controls(infantry[0].read_bytes(), read_retail) if len(infantry) == 1 else None
+        if not share(objects, SHARED[1], starts, read_retail, keep_volume=controls is None):
             return paths
         directory = out / "house-volume"
         directory.mkdir(exist_ok=True)
         changed = {"globals.obj", "house.obj"}
+        if controls is not None:
+            objects["infantry.obj"] = controls
+            changed.add("infantry.obj")
         for name in changed:
             (directory / name).write_bytes(objects[name].build())
         return [directory / p.name if p.name in changed else p for p in paths]

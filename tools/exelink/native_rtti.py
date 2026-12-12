@@ -78,10 +78,12 @@ RUNS = {
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
+    "dropship.obj": (0x008203A8, 0x00820491),
     "fog.obj": (0x00822438, 0x008224DB),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
     "infatype.obj": (0x008257F8, 0x008258AC),
+    "ini.obj": (0x00825A90, 0x00825B62),
     "init.obj": (0x00826978, 0x00826F83),
     "isotype.obj": (0x008290C8, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
@@ -130,6 +132,11 @@ STRING_BOUNDARIES = {
 # These complete descriptor runs end at different offsets before ordering
 # because the two profiles can emit a different last descriptor.
 COMPILED_ENDS = {
+    # DropShip aligns the next string at 0x00820494 in either order.
+    # In INI, the two bracket strings move back four bytes and the next
+    # eight-byte-aligned descriptor still starts at 0x00825B70.
+    "dropship.obj": (0x00820494,),
+    "ini.obj": (0x00825B68,),
     # The reversed cursor descriptors put TargetZoom four bytes early.
     "wdtsel.obj": (0x00849054,),
     "astar.obj": (0x008188AE,),

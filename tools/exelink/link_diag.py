@@ -463,6 +463,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_mapgen_literal
     import native_purecall
     import native_readonly_data
+    import native_alphashape
     import native_readonly_literals
     import native_shared_range
     import native_startup
@@ -501,6 +502,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
+        objects = native_alphashape.stage(objects, out, rows, read_retail)
         objects = native_shared_range.stage(objects, out, rows, read_retail)
         objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
         objects = native_readonly_literals.stage_tile_patch_weight(objects, out, rows, read_retail)
@@ -526,6 +528,7 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_overlay_data
     import native_rtti
     import native_rules_data
+    import native_alphashape
     import native_readonly_literals
     import native_scalar_data
     import native_serial_data
