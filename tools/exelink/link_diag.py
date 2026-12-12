@@ -521,6 +521,8 @@ def stage_retail_data(objects, objdir, out, placement):
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
     objects = native_wol_data.stage(objects, out, placement, rows)
     objects = native_empty_strings.stage(objects, out, placement, read_retail)
+    if read_retail is not None:
+        objects = native_guids.stage_browser(objects, out, read_retail)
     return winasm_order.stage(objects, objdir, out, rows)
 
 
@@ -565,7 +567,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
-                                                       writable_layout=writable, readonly_layout=readonly)
+                                                       writable_layout=writable, readonly_layout=readonly,
+                                                       objects=objects if retail_order else ())
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
@@ -582,7 +585,15 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     # The original's tail starts with the game's import thunks, then the runtime.
     dxguid = paths.dxguid_override()
     if dxguid is not None:
-        runtime = [f'"{wine_path(dxguid)}"', *runtime]
+        archives = (dxguid,)
+        if retail_order and crt_layout is not None:
+            from hybrid import Retail
+            import native_sdk_guids
+
+            uuid = paths.LIBDIR / "UUID.LIB"
+            if uuid.is_file():
+                archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill)
+        runtime = [*(f'"{wine_path(path)}"' for path in archives), *runtime]
     lines += imports + runtime if retail_order else runtime + imports
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],
