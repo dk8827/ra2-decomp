@@ -157,6 +157,8 @@ def worlddom_bindings(bindings):
     begin = 0x00B77EB0
     slots = sorted((address, size, name) for name, (address, size) in bindings.items())
     if (len(slots) != 32 or slots[0][0] != begin or slots[20][:2] != (0x00B77F48, 12)
+            or slots[4] != (0x00B77EC8, 4, "_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A")
+            or slots[5] != (0x00B77ED0, 16, "_RECT_NONE") or slots[9] != (0x00B77EF8, 8, "_RAD_60")
             or slots[8][:2] != (0x00B77EF0, 4) or slots[28][:2] != (0x00B77F88, 8)
             or slots[-1][:2] != (0x00B77F98, 4)
             or bindings.get("?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A") != (0x00B77F54, 4)
@@ -169,7 +171,9 @@ def worlddom_bindings(bindings):
     # campaign at +152 and keep the three contiguous rc_ptrs together there.
     # Retain WDT_Faction_Name's fallback at +176, after the campaign run.
     # LEPTONS_PER_PIXEL fills the fallback's former eight-byte aligned slot.
-    prefix = slots[:8] + [slots[28]] + slots[9:20]
+    # Keep the RECT_NONE / RAD_60 pair at +24 and +40, as in the existing
+    # WorldDom BSS group. Place the country string after LEPTONS_PER_PIXEL.
+    prefix = slots[:4] + [slots[5], slots[9]] + slots[6:8] + [slots[28], slots[4]] + slots[10:20]
     owners = slots[24:27] + [slots[8]] + slots[20:24]
     targets = {}
     cursor = 0
@@ -232,9 +236,15 @@ def order_geometry_block(raw, entries, begin):
 
     offsets = [positions.get(name) for _, _, name in slots]
     if offsets == [16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124]:
-        # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
-        # LEVEL_LEPTON_H run first and keep RAD_90, RECT_NONE and CELL_NONE together.
-        runs = [(6, 14, 0), (4, 6, 72), (3, 4, 88), (0, 3, 96)]
+        if begin in (GEOMETRY_BLOCKS["cargo.obj"], GEOMETRY_BLOCKS["carry.obj"], GEOMETRY_BLOCKS["ccini.obj"]):
+            # Before the Cell block the BSS displacement differs by eight.
+            # Preserve RAD_45 and CELL_SLOPE_ANGLE at 0 and 112. The CD run
+            # from CELL_CENTER_COORD to LEVEL_LEPTON_H fits just before the slope.
+            runs = [(8, 9, 0), (0, 5, 8), (6, 8, 56), (10, 14, 80), (5, 6, 112), (9, 10, 120)]
+        else:
+            # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
+            # LEVEL_LEPTON_H run first and keep RAD_90, RECT_NONE and CELL_NONE together.
+            runs = [(6, 14, 0), (4, 6, 72), (3, 4, 88), (0, 3, 96)]
     elif offsets == [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]:
         # RAD_90 and COORD_NONE agree on the same displacement. Wrap
         # LEPTONS_PER_PIXEL and LEVEL_LEPTON_H into the first aligned slots.
@@ -607,6 +617,95 @@ def order_rules_windows(raw, bindings):
     return reorder(raw, targets)
 
 
+# The level height, Keyboard and Logic start eight bytes apart in both games
+# (YR 87F768/70/78 and RA2 832460/68/70). The latter excludes 16 alignment.
+KEYBOARD = "?Keyboard@@3PAUKeyboardClass@@A"
+KEYBOARD_SPAN = ("_keyboar.obj", "_rtti.obj", "_rules.obj", "_warhead.obj", "_weapon.obj")
+
+
+def order_keyboard_block(raw, owner, entries):
+    """Reorder only the verified shapes between Keyboard and WinFix."""
+    from coffgen import set_alignment
+
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data]
+    if len(sections) != 1:
+        return raw
+    section, = sections
+    size = len(section.data)
+    offsets = {normal_name(s.name): s.value for s in obj.symbols
+               if s.section == section.number and s.name != ".bss"}
+    bindings = {name: (va, width) for va, width, name in entries}
+    if offsets.keys() != bindings.keys() or len(entries) != len(bindings):
+        return raw
+    if owner == "_keyboar.obj":
+        if (offsets == {KEYBOARD: 0} and bindings == {KEYBOARD: (0x0087F770, 4)}
+                and size == 4 and section.flags == 0xC0300080 and not section.relocs
+                and not struct.unpack_from("<I", raw, 40 + 40 * (section.number - 1))[0]):
+            return set_alignment(raw, section.number, 8)
+        return raw
+    if section.flags != 0xC0400080:
+        return raw
+    if owner in ("_warhead.obj", "_weapon.obj"):
+        if owner == "_warhead.obj":
+            if size != 136 or len(entries) != 14:
+                return raw
+            return reorder(raw, bindings, (0x00887480, 0x00887504, size))
+        # Interim packing. As in Warhead, place the height immediately after
+        # the 12-byte center Coord. Weapons retains its existing aligned slot.
+        start = 0x00887508
+        if (size != 140 or len(entries) != 14
+                or any(offsets[n] != va - start for n, (va, _) in bindings.items())
+                or bindings.get("_CELL_CENTER_COORD") != (start + 80, 16)
+                or bindings.get("_BRIDGE_LEPTON_HEIGHT") != (start + 120, 4)
+                or bindings.get("_LEPTONS_PER_PIXEL") != (start + 128, 8)
+                or bindings.get("_LEVEL_LEPTON_H") != (start + 136, 4)):
+            return raw
+        bindings.update(_CELL_CENTER_COORD=(start + 80, 12), _BRIDGE_LEPTON_HEIGHT=(start + 92, 4),
+                        _LEPTONS_PER_PIXEL=(start + 120, 8), _LEVEL_LEPTON_H=(start + 128, 4))
+        return reorder(raw, bindings, (start, start + 132, size))
+
+    if offsets.get("_RAD_60") != 8 or offsets.get("_RAD_90") != 16:
+        return raw
+    if owner == "_rtti.obj" and size == 128 and offsets.get("_COORD_NONE") == 72:
+        second = (24, 88)
+    elif owner == "_rules.obj" and size == 560 and offsets.get("_CELL_LEPTON_DIAG") == 144:
+        second = (136, 152)
+    else:
+        return raw
+    targets = {name: (offset, bindings[name][1]) for name, offset in offsets.items()}
+    for begin, end in ((8, 24), second):
+        cursor = begin
+        for name in sorted((n for n, v in offsets.items() if begin <= v < end), key=bindings.get):
+            width = bindings[name][1]
+            targets[name] = cursor, width
+            cursor += width
+        if cursor != end:
+            return raw
+    return reorder(raw, targets)
+
+
+def stage_keyboard_span(objects, out, by_owner):
+    """The keyboard alignment and shorter geometry tail keep WinFix fixed together."""
+    if ([f.name for f in objects if f.name in KEYBOARD_SPAN] != list(KEYBOARD_SPAN)
+            or (0x0087F768, 4, "_LEVEL_LEPTON_H") not in by_owner.get("_isotile.obj", ())
+            or (0x0087F778, 24, "?Logic@@3VLogicClass@@A") not in by_owner.get("_logic.obj", ())):
+        return objects
+    pending = {}
+    for path in objects:
+        if path.name in KEYBOARD_SPAN:
+            raw = path.read_bytes()
+            updated = order_keyboard_block(raw, path.name, by_owner.get(path.name, ()))
+            if updated == raw:
+                return objects
+            pending[path] = updated
+    directory = out / "retail-keyboard"
+    directory.mkdir(parents=True, exist_ok=True)
+    for path, raw in pending.items():
+        (directory / path.name).write_bytes(raw)
+    return [directory / path.name if path in pending else path for path in objects]
+
+
 def block_entries(raw, entries, extent):
     """Separate verified Commons outside an audited physical BSS block."""
     if extent is None:
@@ -826,4 +925,6 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
     staged = paired_extents(objects, staged, out / "retail-bss")
-    return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
+    staged = order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
+    # Keyboard is a data-only object. Verify its order only after that pass.
+    return stage_keyboard_span(staged, out, by_owner)

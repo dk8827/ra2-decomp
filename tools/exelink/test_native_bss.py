@@ -41,6 +41,30 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_keyboard_alignment_requires_the_four_byte_slot_and_matching_run(self):
+        from native_bss import KEYBOARD, order_keyboard_block, stage_keyboard_span
+
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0300080, bytes(4), [KEYBOARD], False))
+        raw = bytearray(writer.build())
+        struct.pack_into("<I", raw, 40, 0)
+        raw = bytes(raw)
+        entries = [(0x87F770, 4, KEYBOARD)]
+        updated = order_keyboard_block(raw, "_keyboar.obj", entries)
+        self.assertEqual(CoffObject(updated).sections[0].flags, 0xC0400080)
+        self.assertEqual(order_keyboard_block(updated, "_keyboar.obj", entries), updated)
+        self.assertEqual(order_keyboard_block(raw, "_keyboar.obj", [(0x87F770, 8, KEYBOARD)]), raw)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = [root / name for name in ("_keyboar.obj", "_rtti.obj", "_rules.obj",
+                                              "_warhead.obj", "_weapon.obj")]
+            for path in paths:
+                path.write_bytes(raw)
+            by_owner = {"_keyboar.obj": entries, "_isotile.obj": [(0x87F768, 4, "_LEVEL_LEPTON_H")],
+                        "_logic.obj": [(0x87F778, 24, "?Logic@@3VLogicClass@@A")]}
+            self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
+            self.assertFalse((root / "retail-keyboard").exists())
+
     def test_player_window_preserves_neighbour_and_relocation_indices(self):
         names = [*PLAYER_STORAGE, PLAYER_NEXT]
         writer = ObjectWriter()
@@ -154,6 +178,15 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(order_geometry_block(result, rows, begin), result)
             self.assertEqual(order_geometry_block(raw, rows, begin + 8), raw)
             self.assertEqual(order_geometry_block(raw, rows[:-1], begin), raw)
+            if input_slots[1] == 24:
+                for start in (0x0089E180, 0x0089E200, 0x0089E290):
+                    entries = [(start + a - begin, w, name) for a, w, name in rows]
+                    changed = order_geometry_block(raw, entries, start)
+                    values = {s.name: s.value for s in CoffObject(changed).symbols}
+                    self.assertEqual([values[n] for n in names],
+                                     [8, 16, 32, 40, 48, 112, 56, 72, 0, 120, 80, 92, 96, 104])
+                    self.assertEqual(CoffObject(changed).sections, CoffObject(raw).sections)
+                    self.assertEqual(order_geometry_block(changed, entries, start), changed)
 
     def test_surface_channels_keep_full_bss_and_reference(self):
         from native_bss import order_surface_colors
@@ -373,17 +406,22 @@ class NativeBSSTests(unittest.TestCase):
                  12, 4, 8, 4, 8, 8, 8, 4, 8, 4, 4, 4)
         first = "?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A"
         second = "?g_WDTUnusedPointer2@@3V?$WDTPointer@D@@A"
+        country = "_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A"
+        names = {4: country, 5: "_RECT_NONE", 9: "_RAD_60", 21: first, 23: second}
         bindings = {}
         cursor = 0x00B77EB0
         for i, size in enumerate(sizes):
             alignment = min(8, size & -size)
             cursor = (cursor + alignment - 1) & -alignment
-            name = {21: first, 23: second}.get(i, str(i))
+            name = names.get(i, str(i))
             bindings[name] = cursor, size
             cursor += size
 
         targets, extent = worlddom_bindings(bindings)
         self.assertEqual(extent, (0, 228, 220))
+        self.assertEqual(targets["_RECT_NONE"], (24, 16))
+        self.assertEqual(targets["_RAD_60"], (40, 8))
+        self.assertEqual(targets[country], (72, 4))
         self.assertEqual(targets["24"], (152, 8))
         self.assertEqual(targets["8"], (176, 4))
         self.assertEqual(targets["28"], (64, 8))
@@ -392,6 +430,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(targets["31"], (224, 4))
         self.assertEqual(sorted(targets), sorted(bindings))
         for bad in (dict(bindings, extra=(0x00B77F64, 4)),
+                    {**bindings, country: bindings["2"], "2": bindings[country]},
                     {**bindings, first: (0x00B77F60, 4)},
                     {**bindings, "25": (0x00B77F70, 4)}):
             self.assertEqual(worlddom_bindings(bad), (bad, None))
