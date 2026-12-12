@@ -3,6 +3,48 @@ address,name,symbol,evidence
 0x00886080,CCPalette,?CCPalette@@3VPaletteClass@@A,CCPalette static initializer 0x0040D8A0 in _palette.cpp constructs the PaletteClass at this address
 0x0084E7EC,VerTag,?VerTag@@3PADA,"The VQA playback version, compiler and build date form the $VER$ record; VQA_IDString returns the same playback identification. See TibSun vqalib/vertag.cpp."
 0x0084E838,ReqTag,?ReqTag@@3PADA,The $REQ$Support library 5.0 or better. record follows VerTag and matches VQA_REQUIRES in vqaplayp.h.
+0x007E9500,CLSID_BlowfishObject,_CLSID_BlowfishObject,app.cpp defines this GUID. The matched blowfish.cpp operand at 0x00437F64 points here.
+0x007E9510,LIBID_TiberianSun,_LIBID_TiberianSun,app.cpp defines this GUID. The matched startup.cpp operand at 0x006BB3F7 points here.
+0x007E9530,IID_ILinkStream,_IID_ILinkStream,app.cpp defines this GUID. The matched cstream.cpp operand at 0x004A29E4 points here.
+0x007E9550,IID_IPowerEvents,_IID_IPowerEvents,app.cpp defines this GUID. The matched house.cpp operand at 0x004F64B8 points here. All 3 references agree.
+0x007E9AF0,IID_IAIHouse,_IID_IAIHouse,app.cpp defines this GUID. The matched house.cpp operand at 0x0050405E points here.
+0x007EAEFC,InfantryClass::HumanShape,?HumanShape@InfantryClass@@2QBHB,infantry.cpp defines this static member. The matched infantry.cpp operand at 0x00518F13 points here. Both references agree.
+0x007F7CF0,IID_IStream,_IID_IStream,UUID.LIB defines this GUID. The matched cstream.cpp operand at 0x004A29CD points here.
+0x007F7D00,IID_IPropertySetStorage,_IID_IPropertySetStorage,UUID.LIB defines this GUID. The matched savever.cpp operand at 0x00681302 points here. Both references agree.
+0x00817710,ZGradients,?ZGradients@@3PAUZGradStruct@@A,_zbuffer.cpp defines this global. The matched blit.cpp operand at 0x00437432 points here. Both references agree.
+0x0081D27C,ConnectionClass::Commands,?Commands@ConnectionClass@@1PAPBDA,connect.cpp defines this static member. The matched connect.cpp operand at 0x0048C63C points here.
+0x008205D5,DSurface::OverlappedVideoBlits,?OverlappedVideoBlits@DSurface@@2_NA,dsurface.cpp defines this static member. The matched ddraw.cpp operand at 0x004A3EFA points here. Both references agree.
+0x00822CFC,_special_dialog_flag,?_special_dialog_flag@@3_NA,globals.cpp defines this global. The matched conquer.cpp operand at 0x0048C8FF points here. All 6 references agree.
+0x00822D40,BuildDate,?BuildDate@@3PADA,globals.cpp defines this global. The matched winstub.cpp operand at 0x00777ACC resolves to this base with addend 28.
+0x0083FFD8,SmudgeClass::ToOwn,?ToOwn@SmudgeClass@@0W4HousesType@@A,smudge.cpp defines this static member. The matched smudge.cpp operand at 0x006B4B0D points here. Both references agree.
+0x0084026C,_SineTab,?_SineTab@@3PAHA,sprite.cpp defines this global. The matched sprite.cpp operand at 0x006B8F51 points here.
+0x0084066C,_CosineTab,?_CosineTab@@3PAHA,sprite.cpp defines this global. The matched sprite.cpp operand at 0x006B8F4B points here.
+0x008458B0,UnitClass::Visceroid_Fire_List,?Visceroid_Fire_List@UnitClass@@0PAHA,unit.cpp defines this static member. The matched unit.cpp operand at 0x00736F3B points here.
+0x008458D0,UnitClass::Harvester_Load_List,?Harvester_Load_List@UnitClass@@0PAHA,unit.cpp defines this static member. The matched unit.cpp operand at 0x00740DB7 points here.
+0x00889F5C,AircraftTypeClass::LRotorData,?LRotorData@AircraftTypeClass@@2PBXB,airctype.cpp defines this static member. The matched airctype.cpp operand at 0x0041CB04 points here.
+0x00889F60,AircraftTypeClass::RRotorData,?RRotorData@AircraftTypeClass@@2PBXB,airctype.cpp defines this static member. The matched airctype.cpp operand at 0x0041CB0E points here.
+0x00A83E48,Debug_ScenarioName,?Debug_ScenarioName@@3PADA,globals.cpp defines this global. The matched scenario.cpp operand at 0x00683AEA points here.
+0x00A8EC30,LParam,?LParam@@3HA,globals.cpp defines this global. The matched radio.cpp operand at 0x0065AAAC points here. All 3 references agree.
+0x00A8EC34,TargetScan,?TargetScan@@3HA,globals.cpp defines this global. The matched techno.cpp operand at 0x006F8DF5 points here. Both references agree.
+0x00A8ED91,Just4Fun,?Just4Fun@@3_NA,globals.cpp defines this global. The matched scenario.cpp operand at 0x00687B22 points here.
+0x00A8F1C4,HSVClass::BlackColor,?BlackColor@HSVClass@@0V1@B,hsv.cpp defines this static member. The matched hsv.cpp operand at 0x00517343 points here. All 3 references agree.
+0x00AA0508,IPXConnClass::SendBuf,?SendBuf@IPXConnClass@@1PADA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F523 points here.
+0x00AA0530,IPXConnClass::ListenBuf,?ListenBuf@IPXConnClass@@1PADA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F51E points here.
+0x00AA055C,IPXConnClass::ListenHeader,?ListenHeader@IPXConnClass@@1PAUIPXHeaderType@@A,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F50A points here.
+0x00AA056C,IPXConnClass::PacketLen,?PacketLen@IPXConnClass@@1HA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F529 points here.
+0x00AA0578,IPXConnClass::SendHeader,?SendHeader@IPXConnClass@@1PAUIPXHeaderType@@A,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F514 points here.
+0x00ABF3FC,MovieInt1,?MovieInt1@@3HA,movies.cpp defines this global. The matched movies.cpp operand at 0x005BFB8A points here.
+0x00B04E9C,RouterMessage,?RouterMessage@@3URouterMessageType@@A,rocket2.cpp defines this global. The matched rocket2.cpp operand at 0x0066410C points here. All 5 references agree.
+0x00B1D144,UnitTypeClass::SmallVisceroidShapes,?SmallVisceroidShapes@UnitTypeClass@@2PBXB,unittype.cpp defines this static member. The matched unittype.cpp operand at 0x0074749D points here.
+0x00B1D148,UnitTypeClass::LargeVisceroidShapes,?LargeVisceroidShapes@UnitTypeClass@@2PBXB,unittype.cpp defines this static member. The matched unittype.cpp operand at 0x007474A7 points here.
+0x00B1D4E0,Voxel256Array,?Voxel256Array@@3PAEA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BD4 points here.
+0x00B2D5EC,Voxel16BitColors,?Voxel16BitColors@@3PAGA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BF7 points here.
+0x00B2FB58,VPLLUTCount,?VPLLUTCount@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BB6 points here.
+0x00B2FB74,VPLRemapStart,?VPLRemapStart@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BA2 points here.
+0x00B43178,VPLUnused,?VPLUnused@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BBB points here.
+0x00B4317C,VPLRemapEnd,?VPLRemapEnd@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BAC points here.
+0x00B73554,UnusedWindow,?UnusedWindow@@3PAUHWND__@@A,winstub.cpp defines this global. The matched display.cpp operand at 0x004AE6B1 points here. Both references agree.
+0x00B78160,AllowNegativeY,?AllowNegativeY@@3_NA,wwmous.cpp defines this global. The matched wwmous.cpp operand at 0x007B9DC0 points here.
 0x0089E9F0,StoppingCoordAbs,?StoppingCoordAbs@@3QBVCoord@@B,Initializer 0x0048E480 writes all five infantry stopping coordinates. InfantryClass::Read_INI indexes the same array at +0x1B2 and +0x1B9.
 0x00B05584,StillUpdating,?StillUpdating@@3_NA,Animate_Score_Objs at 0x00690360 clears this byte and ScorePrintClass::Update at 0x00690D60 sets it
 0x00A9FFC8,BlastSurfaces,?BlastSurfaces@@3PAPAVBSurface@@A,Existing matched IonBlastClass::Clear_All at 0x0053D550 deletes and clears the 80 BSurface pointers at this base; relocations at +0x2 and +0x1D.
@@ -676,8 +718,10 @@ address,name,symbol,evidence
 0x007F5BF8,SidebarWidth,,"same global as Red Alert 2 1.006 0x007ADD80 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B04A00,BriefingButtonRect,,"same global as Red Alert 2 1.006 0x00AB6468 (inferred: referenced by matched src/radar.cpp (28 references), which RedAlert2 rebuilds byte for byte"
 0x00B048C8,OptionsButtonRect,,"same global as Red Alert 2 1.006 0x00AB6338 (inferred: referenced by matched src/radar.cpp (24 references), which RedAlert2 rebuilds byte for byte"
-0x008391F4,BriefingButtonShapeName,,"same global as Red Alert 2 1.006 0x007EE064 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
-0x008391F8,OptionsButtonShapeName,,"same global as Red Alert 2 1.006 0x007EE068 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
+0x008391F4,BriefingButtonShapeName,?BriefingButtonShapeName@@3PBDB,Radar loads DIPLOBTN.SHP at operand 0x00652F46. Base RA2 uses the same filename pointer at 0x007EE064.
+0x008391F8,OptionsButtonShapeName,?OptionsButtonShapeName@@3PBDB,Radar loads OPTBTN.SHP at operand 0x00652F67. Base RA2 uses the same filename pointer at 0x007EE068.
+0x00833654,DBAK6440_PCX_Filename,?DAT_00833654@@3PBDB,ODCacheImages caches dbak6440.pcx at operand 0x0061F211. The background draw retrieves the same filename at 0x006222B3. The corresponding RA2 pointer is at 0x007E8D1C.
+0x00833674,SDWRNANM_SHP_Filename,?DAT_00833674@@3PBDB,The branch for control 0x71C loads SDWRNANM.SHP at operand 0x006039FC. Its pointer follows TMBTTN.SHP in both YR and base RA2 at 0x007E8D3C.
 0x00B0FA68,RadarAnimShape,,"same global as Red Alert 2 1.006 0x00AC1070 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
 0x00B0F9E0,RadarFrameShape,,"same global as Red Alert 2 1.006 0x00AC0FF0 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
 0x00753580,Remove_Speech_Hold,?Remove_Speech_Hold@@YIXXZ,Matched 33-byte speech hold decrement; volatile counter accesses verified across vox.
@@ -1005,7 +1049,7 @@ address,name,symbol,evidence
 0x0084A23C,g_LastJoinedGameIndex,?DAT_0084A23C@@3HA,WOL_Main_Dialog_Proc compares the game channel index from LB_GETITEMDATA against the previous join attempt at 0x0078BB6B and stores the new index at 0x0078BCDF.
 0x0084A240,g_LastSelectedGameIndex,?DAT_0084A240@@3HA,WOL_Main_Dialog_Proc tests the previous selection for -1 at 0x0078C110 and saves the game list item data at 0x0078C33D.
 0x00B77E78,g_LastSelectedGameName,?DAT_00B77E78@@3PADA,WOL_Main_Dialog_Proc clears this buffer on initial selection at 0x0078C122 and compares and copies the selected channel name at 0x0078C12F and 0x0078C1AA.
-0x0084A234,g_GameSKU,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) else-branch 'sku = DAT_0084A234' = TibSun 'sku = g_GameSKU'; OnGameStart 'SKU_TS = DAT_0084A234' = TibSun L3636; initialised .data (0x2900); DAT_ also referenced in src/mpcoop.cpp
+0x0084A234,g_GameSKU,?g_GameSKU@@3HA,Reset_WOL_Globals reads the product identifier at operand 0x00780455. The field starts at 0x2900 in YR and 0x2100 at 0x007FD370 in base RA2.
 0x0084A248,g_WaitDialogDelay,?DAT_0084A248@@3HA,WOL_Waiting_Dialog_Proc passes this 7000 ms delay to SetTimer for timer 0x45 (operand 0x00792D94). The paired base RA2 handler reads 0x007FD384 at 0x0074D67F.
 0x0084A24C,TCPStateNames,?TCPStateNames@@3PAY0CA@DA,Thirteen 32-byte writable labels after the WOL port follow MIB TCP state indices 0 through 12 from ? to DELETE_TCB. The CD spells state 4 SEN_RECEIVED.
 0x00B761A8,g_LadderServerHost,,"OnServerList FUN_007A41C0 'LAD' branch strcpy(X, host) = TS 2789; FUN_00799D30 RequestLadderList/RequestHighscore(X, DAT_00B77A90, ...) = TS 3376 RequestLadderList(g_LadderServerHost, g_LadderServerPort, ...)"
@@ -1025,7 +1069,7 @@ address,name,symbol,evidence
 0x00B77DC0,g_IgnoreNetStatus,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot between g_GameStartRequested and g_ShowMOTD; confirmed: Initialize_Wonline (Login_WOL head) sets 1 = TibSun L4970, Logout_WOnline sets 1 = TibSun L4806, OnNetStatus gate = TibSun L4146"
 0x00B77DD0,g_ChannelCount,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot = TibSun L1405; Handle_User_Leave '= 0' = TibSun L4738; Leave_Channel / Join_Lobby wait loop
 0x00B77DEC,g_GameStartRequested,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; SetPlayerAccepted (FUN_0077E900) '!DAT_00B77DEC ... RequestGameStart; = true' = TibSun L8982 pattern
-0x0084A238,g_PlaintextPassword,,Initial .data value 1 matches '= true'; StoreLogin 3rd arg in Login_WOL (TS 5954); login dlg sets true on edit/clear and false after GetNick pass (TS 5938/5946)
+0x0084A238,g_PlaintextPassword,?g_PlaintextPassword@@3_NA,Connect_To_Server reads this flag at operand 0x00786585 for RequestConnection. Both YR and base RA2 initialize the flag to true after the SKU.
 0x00B77AC0,SnmpUtilMemFreePtr,,"Find_Local_Address GetProcAddress(snmpapi_dll,""SnmpUtilMemFree"") L6996; same Westwood routine as Renegade/Generals"
 0x00B768C0,g_BattleClansLadderDict,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st ladder clear; static-init order (1st of 3 ladder dicts)
 0x00B77D80,g_GeneralLadderDict,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 'g_ActiveLadder = &DAT_00B77D80' in else branch = TibSun L1336; static-init order 3rd
@@ -1074,7 +1118,7 @@ address,name,symbol,evidence
 0x00B7792C,SnmpExtensionInitPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionInit"") L6993; same Westwood routine as Renegade/Generals"
 0x00B76678,SnmpExtensionQueryPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionQuery"") L6994; same Westwood routine as Renegade/Generals"
 0x00B77E2C,g_RecievingPreview,,Handle_Preview_Download L7390-7392 set true/false around Receive_Random_Map_Preview() = TibSun L9861-9863 g_RecievingPreview
-0x0084A1B8,g_ShowMOTD,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= 1' slot = TibSun L1362; .data initialised 1 like TibSun; OnConnection ""if (X) MOTD"" = TibSun L3063"
+0x0084A1B8,g_ShowMOTD,?g_ShowMOTD@@3DA,Reset_WOL_Globals sets the flag at operand 0x007804F9. OnConnection tests it at 0x007A5559 before displaying the message of the day.
 0x00B736CC,WDT_TERRITORY_LOBBY_INDEXES,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset(-1) right after the g_Lobbies loads = TibSun L1384
 0x00B76E38,g_LadderPos,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= 1' = TibSun L1412 (only reset-to-1 in the block); OnLadderList
 0x00B77E00,g_RuleCRC,,GetINIHash 1st operand = TibSun L920; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= Get_Rule_Unique_ID()' = TibSun L1428
@@ -1086,7 +1130,7 @@ address,name,symbol,evidence
 0x00B77EA8,prev_stat,,"OnProgressUpdate: 'if (time(NULL) - X != 0) { ...; X = time(NULL); }' = TS 2565-2567 prev_stat; a function-local static in TibSun, not a global"
 0x00B77EA4,icons_loaded,,OnConnection gametype-icon block guarded and set (src 11331/11351 = ts 3036/3059); a function-local static in TibSun
 0x00B75E50,_tername,,"Pick_Lobby: 'X = _wcsdup(wide_name)' after ini.Get_String(buf,""Name"",""A territory"",...) = TS 5371-5372 '_tername = strdup(name)'; a function-local static in TibSun, not a global"
-0x0084A1C0,g_ListIconHeight,,"CChatEventSink::OnConnection: GetGametypeInfo(type, DAT_0084A1C0, ...) (src 11344) = GetGametypeInfo(gtype, g_ListIconHeight, ...) (ts 3052); exe initial value 14 = TibSun initializer"
+0x0084A1C0,g_ListIconHeight,?g_ListIconHeight@@3HA,OnConnection reads the initial icon height of 14 at operand 0x007A54F8 for GetGametypeInfo. The same field is at 0x007FD304 in base RA2.
 0x00B77A8C,g_Col_ChanName,,"FUN_00781480 (game-list part of Draw_Channel_List): text cell ""name n/m"" with ColorSystem/ColorNoJoin when full (src 2023) = ts 1652 MAKEWPARAM(g_Col_ChanName,...); cell order name/icon/private/ping matches ts 1652-1685"
 0x00B778D0,g_Col_ChanIcon,,"FUN_00781480 icon cell woltrny/wolclan/gt18 (src 2039) = ts 1667 MAKEWPARAM(g_Col_ChanIcon,...) with the same three surfaces"
 0x00B778CC,g_Col_ChanPrivate,,"FUN_00781480 wolpriv.pcx / INVALID cell (src 2050) = ts 1676 MAKEWPARAM(g_Col_ChanPrivate,...)"
@@ -1614,6 +1658,16 @@ address,name,symbol,evidence
 0x007EF3A0,OverlayClass::INI_NAME,?INI_NAME@OverlayClass@@0QBDB,This retail pointer names the OVERLAY INI section. OverlayClass::Write_INI loads it at 0x005FD6A6 to clear that section.
 0x007F32C8,SmudgeClass::INI_NAME,?INI_NAME@SmudgeClass@@0QBDB,This retail pointer names the Smudge INI section. SmudgeClass::Read_INI loads it at 0x006B4C8E and Write_INI loads it at 0x006B4DD6.
 0x007F4550,TagTypeClass::INI_NAME,?INI_NAME@TagTypeClass@@0QBDB,This retail pointer names the Tags INI section. TagTypeClass::Read_INI loads it at 0x006E6098 and Write_INI loads it at 0x006E6187.
+0x007E3878,BaseClass::INI_NAME,?INI_NAME@BaseClass@@2QBDB,The base.obj relocation after ONE_RAD points to BaseSectionName at 0x008188B0. RA2 1.006 has the same pointer after ONE_RAD at 0x0079C588 targeting 0x007CF260.
+0x007E4670,BulletClass::AI::_limit,src/bullet.cpp::_?_limit@?1??AI@BulletClass@@UAEXXZ@4HB,CodeView emits 60 at offset 0x10 in bullet.obj .rdata. The unique sequence of ISO_TILE_SIZE and ONE_RAD followed by the four-second limit matches RA2 1.006 at 0x0079D2F0.
+0x007E6058,DisplayClass::Restore_Map_State::_cell_record_tail_size,src/display.cpp::_?_cell_record_tail_size@?5??Restore_Map_State@DisplayClass@@QAEXPAX@Z@4HB,CodeView emits 5 at offset 0x40 in display.obj .rdata. The five-byte record tail size follows the same twelve map section pointers in both titles. RA2 1.006 stores it at 0x0079E860.
+0x007E89D8,FlyLocomotionClass::Movement_AI::_dropship_climb_step,src/fly.cpp::_?_dropship_climb_step@?1??Movement_AI@FlyLocomotionClass@@QAEXXZ@4HB,CodeView emits 16 at offset 0x10 in fly.obj .rdata. The unique 40-byte block from ISO_TILE_SIZE through the landing pitch step matches RA2 1.006 at 0x007A0FD8.
+0x007E89DC,FlyLocomotionClass::Movement_AI::_dropship_cruise_descent_step,src/fly.cpp::_?_dropship_cruise_descent_step@?1??Movement_AI@FlyLocomotionClass@@QAEXXZ@4HB,CodeView emits 16 at offset 0x14 in fly.obj .rdata. The unique 40-byte block from ISO_TILE_SIZE through the landing pitch step matches RA2 1.006 at 0x007A0FD8.
+0x007E89E0,FlyLocomotionClass::Movement_AI::_dropship_low_descent_step,src/fly.cpp::_?_dropship_low_descent_step@?1??Movement_AI@FlyLocomotionClass@@QAEXXZ@4HB,CodeView emits 6 at offset 0x18 in fly.obj .rdata. The unique 40-byte block from ISO_TILE_SIZE through the landing pitch step matches RA2 1.006 at 0x007A0FD8.
+0x007F51F4,TerrainClass::Take_Damage::_damage,src/terrain.cpp::_?_damage@?BA@??Take_Damage@TerrainClass@@UAE?AW4ResultType@@AAHHPBVWarheadTypeClass@@PAVTechnoClass@@_N3PAVHouseClass@@@Z@4HB,CodeView emits 100 at offset 0x14 in terrain.obj .rdata. The first 100 follows TerrainClass::INI_NAME in both games. RA2 1.006 has the same value at 0x007AD394.
+0x007F6630,VeinholeMonsterClass::Grow::_growth_steps,src/vein.cpp::_?_growth_steps@?1??Grow@VeinholeMonsterClass@@QAEXXZ@4HB,CodeView emits 5 at offset 0x20 in vein.obj .rdata. The unique 40-byte block through the growth and shrink limits matches RA2 1.006 at 0x007AE708.
+0x007F6634,VeinholeMonsterClass::Shrink::_shrink_steps,src/vein.cpp::_?_shrink_steps@?1??Shrink@VeinholeMonsterClass@@QAEXXZ@4HB,CodeView emits 4 at offset 0x24 in vein.obj .rdata. The unique 40-byte block through the growth and shrink limits matches RA2 1.006 at 0x007AE708.
+0x008188B0,BaseSectionName,src/base.cpp::_BaseSectionName,The five bytes of BaseSectionName in base.cpp match the string Base and its terminator at the target of BaseClass::INI_NAME at 0x007E3878.
 0x007F51F0,TerrainClass::INI_NAME,?INI_NAME@TerrainClass@@0QBDB,This retail pointer names the Terrain INI section. TerrainClass::Read_INI loads it at 0x0071CA7F and Write_INI loads it at 0x0071CB90.
 0x007F5C38,UnitClass::INI_NAME,?INI_NAME@UnitClass@@0QBDB,This retail pointer names the Units INI section. UnitClass::Read_INI loads it at 0x00743284 and Write_INI loads it at 0x007436E6.
 0x008255C8,SequenceName,?SequenceName@@3PAPBDA,In src/infatype.cpp its; 2 references in 1 matched function agree

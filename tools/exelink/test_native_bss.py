@@ -13,7 +13,7 @@ from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
 import native_bss_groups
 from native_bss import (PLAYER_NEXT, PLAYER_STORAGE, PLAYER_WINDOW, RULES_WINDOWS, block_entries,
-                        globals_neighbors, globals_window, order_data_only, order_rules_windows, order_surface_storage,
+                        globals_neighbors, globals_outlist, globals_window, order_data_only, order_rules_windows, order_surface_storage,
                         reorder, reorder_player_storage, stage)
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
@@ -200,6 +200,29 @@ class NativeBSSTests(unittest.TestCase):
                 struct.pack_into("<I", raw, table + 18 * index + 8, slots[name][0])
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
         return bytes(raw)
+
+    def test_second_interval_requires_the_first_permutation_and_new_boundaries(self):
+        slots = {"_a": (0, 0x900008, 8), "_b": (8, 0x900010, 8), "_c": (16, 0x900000, 8)}
+        raw = self.group_fixture(slots, 24)
+        owner = "test.obj"
+        bindings = {owner: [(va, width, name) for name, (_, va, width) in slots.items()]}
+        first = (8, 24, 0x900010, 0x900000)
+        second = (0, 16, 0x900008, 0x900000)
+
+        def positions(run, following):
+            with TemporaryDirectory() as folder:
+                path = Path(folder) / owner
+                path.write_bytes(raw)
+                with patch.dict(native_bss_groups.RUNS, {owner: run}), \
+                        patch.dict(native_bss_groups.ADDITIONAL_RUNS, {owner: following}):
+                    result, = native_bss_groups.stage([path], Path(folder), bindings)
+                obj = CoffObject(result.read_bytes())
+                return {s.name: s.value for s in obj.symbols if s.name in slots}
+
+        self.assertEqual(positions(first, second), {"_a": 8, "_b": 16, "_c": 0})
+        self.assertEqual(positions(first, first), {"_a": 0, "_b": 16, "_c": 8})
+        invalid = (8, 24, 0x900010, 0x900008)
+        self.assertEqual(positions(invalid, (8, 24, 0x900010, 0x900000)), {"_a": 0, "_b": 8, "_c": 16})
 
     def test_orders_aligned_groups_and_keeps_their_internal_offsets(self):
         writer = ObjectWriter()
@@ -507,11 +530,53 @@ class NativeBSSTests(unittest.TestCase):
                                          sizes, limit + 14))
         self.assertIsNone(globals_window(offsets, sizes | {start + 24: 10}, limit + 14))
 
+    def test_globals_outlist_preserves_the_superweapons_anchor(self):
+        color, flag = 0x8B40E0, 0x8B41C0
+        queue, anchor = 0xA802C8, 0xA83CB8
+        sizes = {color: 8, flag: 8, queue: 14736, 0xA83C58: 16, 0xA83C68: 24,
+                 0xA83C80: 24, 0xA83C98: 24, anchor: 24}
+        symbols = {color: SimpleNamespace(name="?DAT_008B40E0@@3VRGBClass@@A"),
+                   flag: SimpleNamespace(name="?PlayerRestarts@@3_NA")}
+        offsets = {}
+        size = 0
+        for va, width in sizes.items():
+            offsets[va] = size
+            size += width
+        result = globals_outlist(offsets, sizes, symbols, size)
+        self.assertEqual(result[anchor], offsets[anchor])
+        self.assertEqual(result[anchor] - result[queue], anchor - queue)
+        self.assertEqual(result[color], result[flag] + 1)
+        self.assertEqual(globals_outlist(offsets, sizes | {color: 4}, symbols, size), offsets)
+        changed = offsets | {queue: offsets[queue] + 4}
+        self.assertEqual(globals_outlist(changed, sizes, symbols, size), changed)
+        symbols[flag].name = "?PlayerRestarts@@3HA"
+        self.assertEqual(globals_outlist(offsets, sizes, symbols, size), offsets)
+
     def test_leaves_sections_referenced_through_the_section_symbol_untouched(self):
         raw = bytearray(fixture())
         reloc, = struct.unpack_from("<I", raw, 20 + 40 + 24)
         struct.pack_into("<I", raw, reloc + 4, 0)  # the .bss section symbol
         self.assertEqual(reorder(bytes(raw), BINDINGS), bytes(raw))
+
+
+class PairedExtentsTests(unittest.TestCase):
+    def test_only_accepts_both_extents_together(self):
+        from native_bss import paired_extents
+
+        directory = Path("out/retail-bss")
+        tab, tactical, other = Path("tab.obj"), Path("tactical.obj"), Path("other.obj")
+        changed = [directory / "src" / tab, directory / tactical, directory / other]
+        original = [tab, tactical, other]
+        self.assertEqual(paired_extents(original, changed.copy(), directory), changed)
+        for first, second in [(tab, changed[1]), (changed[0], tactical), (tab, tactical)]:
+            self.assertEqual(paired_extents(original, [first, second, changed[2]], directory),
+                             [tab, tactical, changed[2]])
+        self.assertEqual(paired_extents([tab], changed[:1], directory), [tab])
+        self.assertEqual(paired_extents(original + [tab], changed + [tab], directory),
+                         [tab, tactical, changed[2], tab])
+        grouped = Path("out/retail-bss-groups/tab.obj")
+        self.assertEqual(paired_extents(original, [grouped, *changed[1:]], directory),
+                         [grouped, tactical, changed[2]])
 
 
 if __name__ == "__main__":

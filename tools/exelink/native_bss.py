@@ -321,6 +321,19 @@ def block_entries(raw, entries, extent):
     return inside
 
 
+def paired_extents(objects, staged, directory):
+    """Tab grows by eight bytes and Tactical shrinks by eight at their shared boundary."""
+    pair = {"tab.obj", "tactical.obj"}
+    indices = [i for i, path in enumerate(objects) if path.name in pair]
+    changed = [i for i in indices if staged[i] != objects[i] and staged[i].is_relative_to(directory)]
+    if len(indices) == len(changed) == 2 and {objects[i].name for i in changed} == pair:
+        return staged
+    # An unrecognized input on either side must leave subsequent objects in place.
+    for i in changed:
+        staged[i] = objects[i]
+    return staged
+
+
 def order_surface_storage(objects, rows, initialized_rows, retail):
     """Place the data-only Surface contribution after the verified Script block."""
     surface = [path for path in objects if path.name == "_surface.obj"]
@@ -464,6 +477,7 @@ def stage(objects, objdir, out, placement):
     staged = native_bss_groups.stage(staged, out, by_owner)
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
+    staged = paired_extents(objects, staged, out / "retail-bss")
     return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
 
 # CD-adjacent pairs. Move the eight-byte member beside its wider neighbour.
@@ -528,6 +542,35 @@ def globals_window(offsets, sizes, size):
     if (result.keys() != offsets.keys() or not dense([(x, sizes[a]) for a, x in result.items()], size, 9)
             or any(x % min(sizes[a] & -sizes[a], 8) for a, x in result.items())):
         return None
+    return result
+
+
+def globals_outlist(offsets, sizes, symbols, size):
+    """Extend the verified Globals window back to the outgoing event queue."""
+    color, flag = 0x008B40E0, 0x008B41C0
+    queue, anchor = 0x00A802C8, 0x00A83CB8
+    required = {color: 8, flag: 8, queue: 14736, 0x00A83C58: 16,
+                0x00A83C68: 24, 0x00A83C80: 24, 0x00A83C98: 24, anchor: 24}
+    if (any(sizes.get(va) != width for va, width in required.items())
+            or symbols[color].name != "?DAT_008B40E0@@3VRGBClass@@A"
+            or symbols[flag].name != "?PlayerRestarts@@3_NA"):
+        return offsets
+    # HouseTypes ends eight bytes before SuperWeapons in the CD. The
+    # preceding queue, rectangle and three vectors are contiguous in both.
+    start, stop = offsets[color], offsets[anchor]
+    if (not start + 8 <= offsets[flag] < offsets[queue] < stop
+            or any(offsets[va] != stop + va - anchor + 8
+                   for va in required if queue <= va < anchor)):
+        return offsets
+    # The two eight-byte placement spans include alignment. RGBClass is
+    # three bytes and PlayerRestarts is a bool. Use the available space
+    # after the flag in the native link only, keeping separate names.
+    result = {va: pos - 8 if start < pos < stop else pos for va, pos in offsets.items()}
+    result[color] = result[flag] + 1
+    widths = sizes | {color: 3, flag: 1}
+    if (not dense([(pos, widths[va]) for va, pos in result.items()], size, 9)
+            or any(pos % min(widths[va] & -widths[va], 8) for va, pos in result.items())):
+        return offsets
     return result
 
 
@@ -596,7 +639,11 @@ def globals_neighbors(raw, entries):
         offsets[bindings[normal_name(symbol.name)][0]] = offset
         offset += widths[symbol.index]
     sizes = {va: bindings[normal_name(symbol.name)][1] for va, symbol in slots.items()}
-    targets = globals_window(offsets, sizes, len(section.data)) or offsets
+    targets = globals_window(offsets, sizes, len(section.data))
+    if targets is not None:
+        targets = globals_outlist(targets, sizes, slots, len(section.data))
+    else:
+        targets = offsets
     for va, symbol in slots.items():
         struct.pack_into("<I", result, table + 18 * symbol.index + 8, targets[va])
     return bytes(result)
