@@ -65,6 +65,7 @@ READONLY_RUNS = {
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
     "base.obj": (0x008188B8, 0x0081898B),
+    "brain.obj": (0x00818C30, 0x00818C9D),
     "_astar2.obj": (0x00816880, 0x0081694A),
     "audbag.obj": (0x00815DE0, 0x00815E72),
     "abuffer.obj": (0x00817860, 0x008178A7),
@@ -128,6 +129,7 @@ COMPILED_ENDS = {
     "astar.obj": (0x008188AE,),
     "coopcamp.obj": (0x0081F30F,),
     "base.obj": (0x00818990,),
+    "brain.obj": (0x00818C99,),
     "convert.obj": (0x0081F040,),
     # DropShip aligns the next string at 0x00820494 in either order.
     # In INI, the two bracket strings move back four bytes and the next
