@@ -133,6 +133,100 @@ def empty_string_comdat(raw, obj, section):
     return len(definitions) == 1 and raw[table + 18 * (definitions[0] + 1) + 14] == COMDAT_ANY
 
 
+# The six CD contributions have identical geometry constants, including
+# twelve bytes for CELL_CENTER_COORD directly before BRIDGE_LEPTON_HEIGHT.
+GEOMETRY_BLOCKS = {
+    "cargo.obj": 0x0089E180, "carry.obj": 0x0089E200, "ccini.obj": 0x0089E290,
+    "delay.obj": 0x008A00B8, "drive.obj": 0x008A0758, "droppod.obj": 0x008A07E8,
+}
+
+
+def order_geometry_block(raw, entries, begin):
+    """Join the verified CD runs without changing the 128-byte contribution."""
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(blocks) != 1 or len(blocks[0].data) != 128 or section_alignment(raw, blocks[0].number) != 8:
+        return raw
+    positions = {normal_name(s.name): s.value for s in obj.symbols
+                 if s.section == blocks[0].number and s.name != ".bss"}
+    slots = sorted(entries)
+    widths = [8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4]
+    if [w for _, w, _ in slots] != widths or len(positions) != len(slots):
+        return raw
+    cursor = begin
+    for address, width, _ in slots:
+        if address != cursor:
+            return raw
+        cursor += width
+
+    offsets = [positions.get(name) for _, _, name in slots]
+    if offsets == [16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124]:
+        # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
+        # LEVEL_LEPTON_H run first and keep RAD_90, RECT_NONE and CELL_NONE together.
+        runs = [(6, 14, 0), (4, 6, 72), (3, 4, 88), (0, 3, 96)]
+    elif offsets == [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]:
+        # RAD_90 and COORD_NONE agree on the same displacement. Wrap
+        # LEPTONS_PER_PIXEL and LEVEL_LEPTON_H into the first aligned slots.
+        runs = [(12, 14, 0), (0, 12, 16)]
+    else:
+        return raw
+    bindings = {}
+    for first, end, start in runs:
+        for address, width, name in slots[first:end]:
+            bindings[name] = start + address - slots[first][0], width
+    return reorder(raw, bindings, (0, 128, 128))
+
+
+def order_surface_colors(raw, entries):
+    """Restore the adjacent clipper, channel shifts, brightness masks and two flags."""
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data]
+    if len(blocks) != 1 or len(blocks[0].data) != 1267 or section_alignment(raw, blocks[0].number) != 8:
+        return raw
+    positions = {normal_name(s.name): s.value for s in obj.symbols
+                 if s.section == blocks[0].number and s.name != ".bss"}
+    slots = {va: (positions.get(name), size) for va, size, name in entries}
+    if len(slots) != 36 or len(entries) != 36 or len(positions) != 36:
+        return raw
+
+    # The two layouts share the gradient table, center coordinate and tail.
+    # Check the original split of the color run before moving any definition.
+    start = 0x008A0DC8
+    expected = [(1232, 4), (1224, 4)] + [(i, 4) for i in range(1236, 1260, 4)]
+    expected += [(1260, 2), (1262, 2), (1264, 2), (1116, 1), (1172, 1)]
+    end = start + 40
+    if ([slots[a] for a in sorted(slots) if start <= a < end] != expected
+            or slots.get(0x008A0980) != (88, 1028) or slots.get(0x008A0DB0) != (1184, 12)
+            or slots.get(0x008A0DBC) != (1228, 4) or slots.get(0x008A0DC0) != (1136, 8)
+            or slots.get(0x008A0DF1) != (1266, 1)):
+        return raw
+    targets = {0x008A0DBC: 1196}  # BRIDGE_LEPTON_HEIGHT follows CELL_CENTER_COORD.
+    if slots.get(0x008A009C) == (16, 4):
+        # Exchange the four opening groups for the complete 40-byte run.
+        # Keep the palette, RAD_90, RECT_NONE and RAD_60 in CD order at the tail.
+        if (slots.get(0x008A0970) != (8, 8) or slots.get(0x008A0928) != (24, 8)
+                or slots.get(0x008A0930) != (32, 16)):
+            return raw
+        targets.update({0x008A009C: 1224, 0x008A0928: 1232, 0x008A0930: 1240, 0x008A0970: 1256})
+        first, cursor = start, 8
+    elif slots.get(0x008A009C) == (1128, 4):
+        # Keep LEVEL_LEPTON_H at +1232. The last eight bytes of masks and
+        # flags fit immediately before it, leaving room for all six shifts.
+        first, cursor = 0x008A0DE8, 1224
+    else:
+        return raw
+    address = start
+    for _, width in expected:
+        if slots.get(address, (None, 0))[1] != width:
+            return raw
+        targets[address] = cursor + (address - first) % 40
+        address += width
+    bindings = {name: (targets.get(va, positions.get(name)), width) for va, width, name in entries}
+    if set(bindings) != set(positions):
+        return raw
+    return reorder(raw, bindings, (0, 1267, 1267))
+
+
 def reorder(raw, bindings, extent=None, reserved=()):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
@@ -253,6 +347,87 @@ def reorder_player_storage(raw, rows):
         struct.pack_into("<I", result, table + 18 * symbol.index + 8, start + address - begin)
     return bytes(result)
 
+
+
+def compact_abstract(raw, rows):
+    """Keep the leading RAD_90 and the CD runs inside the shared aligned footprint."""
+    anchors = {name: (va, width) for _, va, width, name, kind, owner in rows
+               if owner == "abstract.obj" and kind == "bss"}
+    if (len(anchors) != 15 or anchors.get("_RAD_90") != (0x00887648, 8)
+            or anchors.get("_RECT_NONE") != (0x00887630, 16)
+            or anchors.get("_RECT_NONE_2") != (0x00887650, 16)
+            or anchors.get("_CELL_NONE") != (0x00887660, 8)
+            or anchors.get("_COORD_NONE") != (0x00887680, 16)
+            or anchors.get("_CELL_DIAG_SLOPE_ANGLE") != (0x00887690, 8)
+            or anchors.get("_LEVEL_LEPTON_H") != (0x008876C0, 4)):
+        return raw
+    # Cell and Coord each occupy four bytes less than their CD slots.
+    # Keep the rectangle and CELL_LEPTON_DIAG at their section offsets.
+    targets = {"_RAD_90": (0, 8), "_CELL_NONE": (76, 4), "_RECT_NONE": (24, 16),
+               "_RECT_NONE_2": (104, 16), "_COORD_NONE": (120, 12)}
+    for name, (va, width) in anchors.items():
+        if name in targets:
+            continue
+        if 0x00887690 <= va < va + width <= 0x008876A0:
+            pos = 8 + va - 0x00887690
+        elif 0x008876A0 <= va < va + width <= 0x008876C4:
+            pos = 40 + va - 0x008876A0
+        elif 0x00887668 <= va < va + width <= 0x00887680:
+            pos = 80 + va - 0x00887668
+        else:
+            return raw
+        if pos % min(width & -width, 8):
+            return raw
+        targets[name] = pos, width
+    if sum(size for _, size in targets.values()) != 132:
+        return raw
+    return reorder(raw, targets, (0, 132, 144))
+
+
+def order_depth_storage(objects, out, placement, retail):
+    """Both ZGradients and DepthBuffer end at the first Abstract contribution."""
+    paths = {name: [p for p in objects if p.name == name] for name in ("_zbuffer.obj", "abstract.obj")}
+    if not all(len(group) == 1 for group in paths.values()):
+        return objects
+    depth, = paths["_zbuffer.obj"]
+    abstract, = paths["abstract.obj"]
+    symbols = placement["symbols"]
+    initialized = "?ZGradients@@3PAUZGradStruct@@A"
+    pointer = "?DepthBuffer@@3PAVZBuffer@@A"
+    rows = {(va, size, name, kind, owner) for _, va, size, name, kind, owner in symbols
+            if 0x00817710 <= va < 0x00817771 or 0x00887644 <= va < 0x00887649}
+    if rows != {(0x00817710, 96, initialized, "global", depth.name),
+                (0x00817770, 28, "??_R0?AUIRTTITypeInfo@@@8", "rtti", abstract.name),
+                (0x00887644, 4, pointer, "bss", depth.name),
+                (0x00887648, 8, "_RAD_90", "bss", abstract.name)}:
+        return objects
+
+    raw = depth.read_bytes()
+    obj = CoffObject(raw)
+    live = [s for s in obj.sections if s.data and not s.name.startswith((".debug$", ".drectve"))]
+    if (sorted(s.name for s in live) != [".bss", ".data"]
+            or any(s.is_code or s.relocs or s.flags & SCN_LNK_COMDAT for s in live)):
+        return objects
+    bss, data = sorted(live, key=lambda sec: sec.name)
+    labels = [(s.name, s.value, s.section, s.storage) for s in obj.symbols
+              if s.section in (bss.number, data.number) and s.name not in (".bss", ".data")]
+    if (not bss.flags & UNINITIALIZED_DATA or data.flags & UNINITIALIZED_DATA
+            or len(bss.data) != 4 or section_alignment(raw, bss.number) != 4
+            or data.data != retail.fill(0x00817710, 96)
+            or sorted(labels) != [(pointer, 0, bss.number, STORAGE_EXTERNAL),
+                                  (initialized, 0, data.number, STORAGE_EXTERNAL)]):
+        return objects
+    original = abstract.read_bytes()
+    ordered = compact_abstract(original, symbols)
+    if ordered == original:
+        return objects
+    target = out / "depth-bss" / abstract.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(ordered)
+    result = [p for p in objects if p != depth]
+    index = result.index(abstract)
+    result[index:index + 1] = [depth, target]
+    return result
 
 
 def order_data_only(objects, rows):
@@ -536,6 +711,7 @@ def order_window(raw, entries, window):
 # Each tuple identifies the compiled size, the two original slots by offset
 # and CD address, and the fixed neighbour of the restored definition.
 NEIGHBOR_PAIRS = {
+    "_warhead.obj": (136, 40, 0x008874E0, 8, 0x00887498, 0x008874D8),
     "bullettype.obj": (128, 0, 0x0089DEC8, 80, 0x0089DEC0, 0x0089DED0),
     "mouse.obj": (169, 88, 0x00ABF298, 104, 0x00ABF280, 0x00ABF2A0),
     "partsys.obj": (128, 8, 0x00AC4A48, 48, 0x00AC4A40, 0x00AC4A50),
@@ -584,17 +760,106 @@ def order_neighbors(raw, entries, pair):
     return reorder(raw, bindings, (0, size, size))
 
 
+# Adjacent geometry runs in the early game modules. Each entry gives the CD
+# base, compiled size, definition count, retained slots, then (CD offset,
+# section offset) for the start of each run. Keep the bridge height by
+# BombList and leave the aligned cell and angle anchors in their own slots.
+GEOMETRY_RUNS = {
+    # Wrap the lepton pair to the front. The cursor and both flags stay
+    # fixed while the aligned RAD_90 run extends to BRIDGE_LEPTON_HEIGHT.
+    "mouse.obj": (0x00ABF248, 169, 20, {0: 24, 8: 32, 16: 40, 88: 112, 148: 160, 149: 168},
+                  ((136, 0), (0, 24), (148, 160), (149, 168))),
+    "_astar2.obj": (0x0087F5B0, 164, 14, {120: 16, 152: 48, 148: 156},
+                    ((0, 0), (112, 8), (152, 48), (8, 56), (96, 80), (32, 96), (148, 156), (160, 160))),
+    "_rtti.obj": (0x00886FC0, 128, 14, {0: 16, 48: 64, 56: 72, 120: 124},
+                  ((96, 0), (0, 16), (112, 112), (120, 124))),
+    "_vanim.obj": (0x00887358, 168, 17, {120: 24, 80: 96},
+                   ((96, 0), (72, 76), (0, 80), (80, 96), (16, 104), (88, 160))),
+    # Keep MapRegions and LEPTONS_PER_PIXEL fixed. Restore the tail from
+    # CELL_CENTER_COORD through TotalCount, retaining both five-int arrays.
+    "mapgen.obj": (0x00ABDF90, 3504, 34, {0: 16, 992: 1008, 3432: 3448},
+                   ((3400, 0), (0, 16), (3344, 3348), (3336, 3376), (3368, 3384),
+                    (3464, 3412), (3416, 3432), (3504, 3484))),
+    # Join the geometry and storm runs around Coords, CloudsPresent and Active.
+    "ion.obj": (0x00A9F9A8, 312, 38, {36: 68, 40: 72, 240: 208, 268: 300},
+                ((280, 0), (297, 24), (0, 32))),
+    # Preserve COORD_NONE and the adjoining geometry. The outer definitions
+    # occupy separate slots outside the restored sequence.
+    "nullmgr.obj": (0x00AC1270, 216, 16, {24: 24, 144: 128, 160: 144},
+                    ((0, 0), (128, 112), (200, 184), (112, 200), (196, 212))),
+    "objtype.obj": (0x00AC13D0, 192, 26, {32: 128, 56: 40, 72: 56, 96: 80},
+                    ((0, 0), (40, 32), (56, 40), (32, 128), (152, 136), (144, 176), (48, 184))),
+}
+
+
+def order_geometry(raw, entries, spec):
+    """Place the coordinate, angle and lepton intervals around fixed definitions."""
+    base, size, count, retained, runs = spec
+    cells = {va - base: (name, width) for va, width, name in entries}
+    starts = dict(runs)
+    # MouseCursor belongs to the earlier _xmouse block in the CD.
+    cursor = 0x00887640 - base if base == 0x00ABF248 else 0
+    if (len(cells) != count or len(entries) != count or min(cells) != cursor
+            or 0 not in starts or len(starts) != len(runs) or not starts.keys() <= cells.keys()):
+        return raw
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data
+                and not empty_string_comdat(raw, obj, s)]
+    if (len(sections) != 1 or len(sections[0].data) != size
+            or section_alignment(raw, sections[0].number) != 8):
+        return raw
+    offsets = {normal_name(s.name): s.value for s in obj.symbols
+               if s.section == sections[0].number and s.name != ".bss"}
+    if any(va not in cells or offsets.get(cells[va][0]) != pos for va, pos in retained.items()):
+        return raw
+
+    bindings = {}
+    if cursor:
+        name = "?MouseCursor@@3PAVMouse@@A"
+        if cells.pop(cursor) != (name, 4) or offsets.get(name) != 16:
+            return raw
+        bindings[name] = 16, 4
+    end = 0
+    for va in sorted(cells):
+        if va in starts:
+            start = va
+        name, width = cells[va]
+        target = starts[start] + va - start
+        # Only these two retail gaps span a full alignment unit. Neither
+        # supplies a definition or extends the compiled section.
+        gap = (base + end, base + va)
+        known_gap = gap in ((0x00ABED2C, 0x00ABED40), (0x00AC12E8, 0x00AC12F0))
+        # Preserve the compiled four-byte alignment of MapGen's two arrays.
+        alignment = min(width & -width, 8)
+        if base + va in (0x00ABE304, 0x00ABECA0) and offsets.get(name) == target:
+            alignment = 4
+        if (width < GEOMETRY_WIDTHS.get(name, 1) or va < end
+                or (va - end >= 8 and not known_gap) or target % alignment):
+            return raw
+        end = va + width
+        bindings[name] = target, width
+    if len(bindings) != count or max(pos + width for pos, width in bindings.values()) != size:
+        return raw
+    return reorder(raw, bindings, (0, size, size))
+
+
 def order_windows(objects, out, by_owner):
     counts = Counter(path.name for path in objects)
     result = []
     for path in objects:
         window = PACKED_WINDOWS.get(path.name)
         pair = NEIGHBOR_PAIRS.get(path.name)
-        if (window or pair) and counts[path.name] == 1 and not path.is_relative_to(out / "retail-bss"):
+        geometry = GEOMETRY_RUNS.get(path.name)
+        if (window or pair or geometry) and counts[path.name] == 1 and not path.is_relative_to(out / "retail-bss"):
             raw = path.read_bytes()
             ordered = order_window(raw, by_owner[path.name], window) if window else raw
+            if geometry:
+                ordered = order_geometry(ordered, by_owner[path.name], geometry)
             if pair:
                 ordered = order_neighbors(ordered, by_owner[path.name], pair)
+                run = native_bss_groups.GEOMETRY_RUNS.get(path.name)
+                if run and ordered != raw:
+                    ordered = native_bss_groups.order_groups(ordered, by_owner[path.name], run)
             if ordered != raw:
                 path = out / "retail-bss-windows" / path.name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -621,10 +886,32 @@ def stage(objects, objdir, out, placement):
     for address, size, name, owner in rows:
         by_owner[owner].append((address, size, name))
     retail = Retail(paths.RETAIL)
-    data_start, virtual_size, _, raw_size = retail.by_name[".data"]
     object_names = Counter(obj.name for obj in objects)
+    staged = stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retail, object_names)
+    for index, path in enumerate(staged):
+        if object_names[path.name] != 1:
+            continue
+        if path.name == "dsurface.obj":
+            raw = path.read_bytes()
+            ordered = order_surface_colors(raw, by_owner[path.name])
+        elif path.name in GEOMETRY_BLOCKS:
+            raw = path.read_bytes()
+            ordered = order_geometry_block(raw, by_owner[path.name], GEOMETRY_BLOCKS[path.name])
+        else:
+            continue
+        if ordered != raw:
+            target = out / "retail-bss-runs" / path.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(ordered)
+            staged[index] = target
+    return staged
+
+
+def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retail, object_names):
+    data_start, virtual_size, _, raw_size = retail.by_name[".data"]
     qualified_names = Counter(obj.parent.name + "/" + obj.name for obj in objects)
 
+    objects = order_depth_storage(objects, out, placement, retail)
     staged = []
     for path in objects:
         entries = by_owner[path.name]
