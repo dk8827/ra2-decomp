@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coffgen import (ALIGN, CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32,
                      SCN_CNT_INITIALIZED_DATA, SCN_MEM_READ, read_symbols)
-from native_readonly_literals import (move_readonly_after, place_cell_shroud, place_smoke_decay,
+from native_readonly_literals import (mapgen_road_slices, move_readonly_after, place_cell_shroud, place_smoke_decay,
                                      share_cell_fog, verified_operand)
 from place_reconstructed import Object
 
@@ -162,3 +162,30 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
                          [coefficient, geometry])
         retail[address - 2] = opcode + struct.pack("<I", target + 4) + tail
         self.assertEqual(place_smoke_decay(raw, starts, read), raw)
+
+    def test_mapgen_compaction_retains_all_but_two_alignment_gaps(self):
+        original = bytearray(i % 251 for i in range(504))
+        original[356:360] = original[380:384] = bytes(4)
+        starts = {0x007ED620: 96, 0x007ED71C: 228, 0x007ED990: 256, 0x007ED740: 264,
+                  0x007ED738: 288, 0x007ED764: 292, 0x007ED774: 304, 0x007ED780: 308,
+                  0x007ED778: 496, 0x007ED7A8: 336, 0x007ED7D0: 376, 0x007ED7C0: 360}
+        weights = original[488:496] + original[8:16] + original[:8] + original[16:96]
+
+        def read(address, size):
+            if address == 0x007ED6A8:
+                return weights
+            begin = starts[address]
+            return original[begin:begin + size]
+
+        order = mapgen_road_slices(original, read)
+        offsets = [i for start, end in order for i in range(start, end)]
+        self.assertEqual(len(offsets), 496)
+        self.assertEqual(sorted(offsets), [i for i in range(504) if not (356 <= i < 360 or 380 <= i < 384)])
+        packed = b"".join(original[i:j] for i, j in order)
+        self.assertEqual(packed[96:232], original[96:232])
+        self.assertEqual(packed[232:336], weights)
+        self.assertEqual(packed[488:], original[496:])
+        for offset in (0, 56, 232, 336, 356, 380, 496):
+            altered = original.copy()
+            altered[offset] ^= 1
+            self.assertIsNone(mapgen_road_slices(altered, read))

@@ -284,7 +284,10 @@ uv run tools/exelink/retail_cd.py --native build/exelink/strict/strict.exe
 The native option removes the FPO and CodeView streams and writes the historical CD
 debug records. It keeps the linked code, game data, resources, and section extents. The SHA
 gate rejects the result while any native code, data, section layout, or resource
-bytes differ.
+bytes differ. Add `--compare orig/gamemd.exe` to report the differing file bytes and
+first mismatch in each CD section after metadata reconstruction. The comparison
+checks the reference SHA-256 and counts header, section padding and trailer differences
+separately. A change in virtual size is reported even if the on-disk section bytes agree.
 
 ## What the link found in the source
 
@@ -484,3 +487,8 @@ The score counts recovered and lost retail bytes independently. The relocation
 witness must have identical code and supplies the actual HIGHLOW operand sites.
 Validate the selected plan with a native link to check its predicted placements
 and the other sections.
+
+Add `--manifest data/manifest.csv` to count functions that become byte-exact
+and list the addresses of any that lose an exact match. The comparison uses
+the supplied function ranges at fixed addresses. Alignment bytes outside those
+ranges still contribute to the overall byte count.

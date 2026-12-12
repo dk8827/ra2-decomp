@@ -1,4 +1,6 @@
 object,retail_begin,retail_end,compiled_size
+_astar.obj,0x0087E8B0,0x0087F5AC,3328
+_convert.obj,0x0087F698,0x0087F6D4,64
 _isotile.obj,0x0087F6D8,0x0087F76C,156
 _map.obj,0x0087F790,0x00884D84,22000
 _mixfile.obj,0x00884D90,0x00884E7C,240
