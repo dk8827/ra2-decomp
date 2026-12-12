@@ -2150,6 +2150,16 @@ ObjectClass * MapClass::Close_Object(Coord const & coord) const
 // _$E233
 extern int LastAdjacentZone;
 
+static inline CellZoneStruct * Zone_Of(MapClass * map, Cell const & cell)
+{
+	return(&map->CellZones[map->Get_Cell_Zone_Index(cell)]);
+}
+
+static inline CellSubzoneStruct * Subzone_Of(MapClass * map, Cell const & cell)
+{
+	return(&map->CellSubzones[map->Get_Cell_Zone_Index(cell)]);
+}
+
 // Packs a pair of zone numbers into one key.
 static unsigned Zone_Pack32(int zone1, int zone2)
 {
@@ -2526,11 +2536,6 @@ int MapClass::Get_Cell_Zone_Index(Cell const & cell)
 int MapClass::Get_Cell_Subzone_Index(Cell const & cell)
 {
 	return(cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1));
-}
-
-static inline CellZoneStruct * Zone_Of(MapClass * map, Cell const & cell)
-{
-	return(&map->CellZones[map->Get_Cell_Zone_Index(cell)]);
 }
 
 // FUNCTION: GAMEMD 0x0056D460
@@ -8693,11 +8698,6 @@ void MapClass::Shutdown(void)
 	VeinholeMonsterClass::Clear_Global_Data();
 	TiberiumClass::Deinit_Tiberium_Spread_System();
 	TiberiumClass::Deinit_Tiberium_Growth_System();
-}
-
-static inline CellSubzoneStruct * Subzone_Of(MapClass * map, Cell const & cell)
-{
-	return(&map->CellSubzones[map->Get_Cell_Zone_Index(cell)]);
 }
 
 // FUNCTION: GAMEMD 0x00581140

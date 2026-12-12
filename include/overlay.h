@@ -25,7 +25,7 @@ class OverlayClass : public ObjectClass
 		static DynamicVectorClass<OverlayClass *> Array;
 
 		OverlayClass(OverlayTypeClass const * ttype, Cell const & pos = CELL_NONE, HousesType = HOUSE_NONE);
-		OverlayClass(NoInitClass const & x) : BASECLASS(x) {};
+		inline OverlayClass(NoInitClass const & x);
 		virtual ~OverlayClass(void) override;
 
 		virtual int Fetch_Object_Size(void) const override {return(sizeof(*this));}

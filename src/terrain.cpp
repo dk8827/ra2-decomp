@@ -7,6 +7,7 @@
 #include "always.h"
 #include "geometry.h"
 #include "terrain.h"
+#include "techno.h"
 #include "_convert.h"
 #include "_map.h"
 #include "_rules.h"

@@ -511,6 +511,10 @@ void OverlayClass::Write_INI(CCINIClass & ini)
 	AlternateSurface->Unlock();
 }
 
+inline OverlayClass::OverlayClass(NoInitClass const & x) : BASECLASS(x)
+{
+}
+
 // FUNCTION: GAMEMD 0x005FD8F0
 HRESULT STDMETHODCALLTYPE OverlayClass::Load(IStream * stream)
 {
