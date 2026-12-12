@@ -522,10 +522,10 @@ void ProgressScreenClass::Display_Progress(Point2D xpt)
 	}
 }
 
-static inline void Fill_Notice(int * data, int before, double progress)
+static inline void Fill_Notice(ProgressScreenClass::ProgressNotice & data, int before, double progress)
 {
-	data[0] = before;
-	data[1] = (int)(progress * 100.0);
+	data.Before = before;
+	data.Current = (int)(progress * 100.0);
 }
 
 // FUNCTION: GAMEMD 0x00643C50
@@ -539,10 +539,10 @@ void ProgressScreenClass::Set_Progress_Percent(int index, double value, Point2D 
 		PlayerProgress[index] = MainProgress;
 	}
 	if (PlayerProgress[index] != prog1) {
-		int data[2];
+		ProgressNotice data;
 		Fill_Notice(data, before, Get_Current_Progress());
 		if (Callback != 0 && IsActive) {
-			Callback->INoticeSink_Unknown(0x11AE, (DWORD)data);
+			Callback->INoticeSink_Unknown(0x11AE, (DWORD)&data);
 		}
 		if (Dialog != 0) {
 			SendMessage((HWND)Dialog, WM_PAINT, 0, 0);
@@ -569,10 +569,10 @@ void ProgressScreenClass::Add_Progress_Percent(int index, double value, Point2D 
 			Display_Progress(pt);
 		}
 	}
-	int data[2];
+	ProgressNotice data;
 	Fill_Notice(data, before, Get_Current_Progress());
 	if (Callback != 0) {
-		Callback->INoticeSink_Unknown(0x11AE, (DWORD)data);
+		Callback->INoticeSink_Unknown(0x11AE, (DWORD)&data);
 	}
 }
 
@@ -591,8 +591,8 @@ void ProgressScreenClass::Clear_Dialog(void)
 }
 
 // FUNCTION: GAMEMD 0x00643E80
-// ProgressNotifier::Set_Callback
-void ProgressNotifier::Set_Callback(INoticeSink * callback)
+// ProgressScreenClass::Set_Callback
+void ProgressScreenClass::Set_Callback(INoticeSink * callback)
 {
 	Callback = callback;
 }

@@ -16,19 +16,13 @@ class ColorScheme;
 class Surface;
 class ConvertClass;
 
-class ProgressNotifier
-{
-	public:
-		virtual void Set_Callback(INoticeSink * callback);
-
-		INoticeSink * Callback;
-};
-
-class ProgressScreenClass : public ProgressNotifier
+class ProgressScreenClass : private INoticeSource
 {
 	public:
 		ProgressScreenClass(void);
 		~ProgressScreenClass(void);
+
+		virtual void Set_Callback(INoticeSink * callback) override;
 
 		void Initialize(double progress, char count, void * dialog);
 		void End(void);
@@ -60,6 +54,15 @@ class ProgressScreenClass : public ProgressNotifier
 		void Draw_Player(ColorScheme * scheme, wchar_t const * name, Point2D * pos, int index, bool usedialog);
 		bool Has_Dialog(void) const;
 		void Clear_Dialog(void);
+
+		struct ProgressNotice
+		{
+			int Before;
+			int Current;
+		};
+
+	private:
+		INoticeSink * Callback;
 
 	public:
 		double PlayerProgress[MAX_PLAYERS];

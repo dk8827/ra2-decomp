@@ -4,10 +4,10 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "ftimer.h"
 #include "geometry.h"
-#include "rect.h"
 #include "mission.h"
+#include "ftimer.h"
+#include "rect.h"
 #include "_bench.h"
 #include "_mission.h"
 #include "bench.h"
@@ -44,7 +44,7 @@
 // SYNTHETIC: GAMEMD 0x005B2D60 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x005B2D80 SYMBOL
-// _$E41
+// _$E49
 
 
 // FUNCTION: GAMEMD 0x005B2DA0
