@@ -62,6 +62,7 @@ RUNS = {
     "modemgst.obj": (24, 120, 0x00ABF058, 0x00ABF040),
     "modemhst.obj": (72, 120, 0x00ABF100, 0x00ABF0F0),
     "mouse.obj": (24, 120, 0x00ABF248, 0x00ABF294),
+    "mpcoop.obj": (0, 152, 0x00ABF450, 0x00ABF430),
     "mpfreeforall.obj": (24, 120, 0x00ABF4E8, 0x00ABF4D0),
     "mpobserver.obj": (24, 120, 0x00ABF920, 0x00ABF908),
     "mpsiege.obj": (24, 120, 0x00ABFA48, 0x00ABFA30),
@@ -138,6 +139,7 @@ ADDITIONAL_RUNS = {
     "gscreen.obj": (0, 48, 0x00A8EF28, 0x00A8EEE0),
     "house.obj": (0, 80, 0x00A8EF78, 0x00A8EF68),
     "infatype.obj": (8, 56, 0x00A8F270, 0x00A8F268),
+    "init.obj": (8, 1272, 0x00A8F2E0, 0x00A8F798),
     "logic.obj": (32, 144, 0x00ABCD08, 0x00ABCD38),
     "mainloop.obj": (24, 136, 0x00ABCE14, 0x00ABCDF0),
     "mapgen.obj": (24, 3344, 0x00ABDFA8, 0x00ABED00),
@@ -152,6 +154,7 @@ ADDITIONAL_RUNS = {
     "objtype.obj": (8, 128, 0x00AC13F8, 0x00AC1408),
     "options.obj": (0, 72, 0x00AC14E0, 0x00AC14D8),
     "overlay.obj": (0, 152, 0x00AC1548, 0x00AC1570),
+    "ownrdraw.obj": (1352, 12168, 0x00AC4608, 0x00AC48DC),
     "particle.obj": (96, 136, 0x00AC49F8, 0x00AC4A0C),
     "radar.obj": (184, 368, 0x00B04A00, 0x00B048F0),
     "reinf.obj": (8, 128, 0x00B04C48, 0x00B04C98),
@@ -274,6 +277,15 @@ def pair_slots(offsets, widths, pairs, length):
 GUARD_RUNS = {
     "mapgen.obj": (8, 56, 0x00ABDFB0, 0x00ABDFA8),
     "mouse.obj": (8, 40, 0x00ABF250, 0x00ABF248),
+}
+
+
+# Boundaries after the preceding groups have been restored.
+FINAL_RUNS = {
+    "mainloop.obj": (8, 160, 0x00ABCE04, 0x00ABCD4C),
+    "mouse.obj": (104, 168, 0x00ABF2D0, 0x00ABF2D8),
+    "scenario.obj": (0, 112, 0x00B054A0, 0x00B05488),
+    "txtlabel2.obj": (672, 760, 0x00B0FC10, 0x00B0F9DC),
 }
 
 
@@ -411,6 +423,8 @@ def stage(objects, out, by_owner):
                 ordered = order_groups(ordered, by_owner[path.name], ADDITIONAL_RUNS[path.name])
             if ordered != raw and path.name in GUARD_RUNS:
                 ordered = order_groups(ordered, by_owner[path.name], GUARD_RUNS[path.name])
+            if ordered != raw and path.name in FINAL_RUNS:
+                ordered = order_groups(ordered, by_owner[path.name], FINAL_RUNS[path.name])
             if ordered != raw:
                 path = out / "retail-bss-groups" / path.name
                 path.parent.mkdir(parents=True, exist_ok=True)
