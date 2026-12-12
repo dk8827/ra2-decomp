@@ -249,6 +249,26 @@ class NativeBSSTests(unittest.TestCase):
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
         return bytes(raw)
 
+    def test_restores_the_guard_between_rad_90_and_its_cd_neighbour(self):
+        for owner, slots in (
+                ("mapgen.obj", {"_RAD_60": (16, 0x00ABEC88, 8), "_regions": (24, 0x00ABDF90, 24)}),
+                ("mouse.obj", {"_RAD_60": (16, 0x00ABF278, 8), "_cursor": (24, 0x00887640, 4),
+                               "_cell": (28, 0x00ABF268, 4)})):
+            run = native_bss_groups.GUARD_RUNS[owner]
+            start, end, guard, rad = run
+            slots.update({"_guard": (start, guard, 8), "_RAD_90": (end - 8, rad, 8),
+                          "_following": (end, guard + 8, 16)})
+            raw = self.group_fixture(slots, end + 16)
+            entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+            moved = native_bss_groups.order_groups(raw, entries, run)
+            offsets = {s.name: s.value for s in CoffObject(moved).symbols if s.name in slots}
+            expected = {n: v - 8 for n, (v, _, _) in slots.items()}
+            expected.update({"_guard": end - 8, "_following": end})
+            self.assertEqual(offsets, expected)
+            self.assertEqual(native_bss_groups.order_groups(moved, entries, run), moved)
+            for invalid in (entries[:-1], entries[1:], entries[:-1] + [(guard + 16, 16, "_following")]):
+                self.assertEqual(native_bss_groups.order_groups(raw, invalid, run), raw)
+
     def test_second_interval_requires_the_first_permutation_and_new_boundaries(self):
         slots = {"_a": (0, 0x900008, 8), "_b": (8, 0x900010, 8), "_c": (16, 0x900000, 8)}
         raw = self.group_fixture(slots, 24)

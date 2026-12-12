@@ -131,11 +131,25 @@ ADDITIONAL_RUNS = {
     "gdlgsupp.obj": (0, 344, 0x008B4098, 0x008B3F30),
     "gscreen.obj": (0, 48, 0x00A8EF28, 0x00A8EEE0),
     "house.obj": (0, 80, 0x00A8EF78, 0x00A8EF68),
+    "infatype.obj": (8, 56, 0x00A8F270, 0x00A8F268),
     "logic.obj": (32, 144, 0x00ABCD08, 0x00ABCD38),
     "mainloop.obj": (24, 136, 0x00ABCE14, 0x00ABCDF0),
     "mapgen.obj": (24, 3344, 0x00ABDFA8, 0x00ABED00),
     "modemhst.obj": (64, 128, 0x00ABF10C, 0x00ABF0C0),
+    "mpfreeforall.obj": (0, 88, 0x00ABF4F0, 0x00ABF4E8),
+    "mpobserver.obj": (0, 88, 0x00ABF928, 0x00ABF920),
+    "mpsiege.obj": (0, 88, 0x00ABFA50, 0x00ABFA48),
+    "mpsiegeteam.obj": (0, 88, 0x00ABFAD0, 0x00ABFAC8),
+    "mpunholyalliance.obj": (0, 88, 0x00ABFB58, 0x00ABFB50),
+    "multiplayerteam2.obj": (0, 72, 0x00ABFEA8, 0x00ABFEA0),
+    "nullmgr.obj": (0, 200, 0x00AC1318, 0x00AC1328),
+    "objtype.obj": (8, 128, 0x00AC13F8, 0x00AC1408),
+    "options.obj": (0, 72, 0x00AC14E0, 0x00AC14D8),
+    "overlay.obj": (0, 152, 0x00AC1548, 0x00AC1570),
     "radar.obj": (184, 368, 0x00B04A00, 0x00B048F0),
+    "reinf.obj": (8, 128, 0x00B04C48, 0x00B04C98),
+    "rocket.obj": (8, 128, 0x00B04E28, 0x00B04E78),
+    "rules.obj": (16, 96, 0x00B05360, 0x00B05358),
     "scenario.obj": (56, 144, 0x00B05478, 0x00B05470),
     "waypoint.obj": (0, 80, 0x00B72638, 0x00B72608),
     "webbrowser.obj": (0, 32, 0x00B72CE0, 0x00B72CD8),
@@ -246,6 +260,15 @@ def pair_slots(offsets, widths, pairs, length):
     return result
 
 
+# In both modules an eight-byte guard slot follows RAD_90 in the CD.
+# The guard precedes RAD_60 in VC6. Move it as a whole after the other
+# aligned groups have been ordered, preserving the MouseCursor/CELL_NONE pair.
+GUARD_RUNS = {
+    "mapgen.obj": (8, 56, 0x00ABDFB0, 0x00ABDFA8),
+    "mouse.obj": (8, 40, 0x00ABF250, 0x00ABF248),
+}
+
+
 def order_groups(raw, entries, run):
     """Move whole alignment groups, including their existing internal padding."""
     start, end, first, *last = run
@@ -322,7 +345,21 @@ def order_groups(raw, entries, run):
     if any(stop > following for (_, stop), (following, _) in zip(ranges, ranges[1:])):
         return raw
 
-    if fixed:
+    if run in GUARD_RUNS.values():
+        # Confirm both CD neighbours and the complete compiled group shape.
+        following = [s for s in slots if s.value == end]
+        expected = {
+            GUARD_RUNS["mapgen.obj"]: [(0x00ABEC88, 8), (0x00ABDF90, 24)],
+            GUARD_RUNS["mouse.obj"]: [(0x00ABF278, 8), (0x00887640, 4), (0x00ABF268, 4)],
+        }
+        actual = [(va, span) for group in groups for va, _, span in group]
+        if (alignment != 8 or actual != [(first, 8), *expected[run], (first - 8, 8)]
+                or not following or bindings.get(normal_name(following[0].name), (None,))[0] != first + 8
+                or groups[-1][0][1].name != "_RAD_90"
+                or bindings.get(normal_name(groups[0][0][1].name)) != (first, 8)):
+            return raw
+        groups.append(groups.pop(0))
+    elif fixed:
         groups = fit_groups(groups, fixed, start, end)
     else:
         groups.sort(key=lambda items: min(va for va, _, _ in items))
@@ -364,6 +401,8 @@ def stage(objects, out, by_owner):
             ordered = order_groups(raw, by_owner[path.name], run)
             if ordered != raw and path.name in ADDITIONAL_RUNS:
                 ordered = order_groups(ordered, by_owner[path.name], ADDITIONAL_RUNS[path.name])
+            if ordered != raw and path.name in GUARD_RUNS:
+                ordered = order_groups(ordered, by_owner[path.name], GUARD_RUNS[path.name])
             if ordered != raw:
                 path = out / "retail-bss-groups" / path.name
                 path.parent.mkdir(parents=True, exist_ok=True)
