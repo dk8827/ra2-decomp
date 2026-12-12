@@ -91,6 +91,12 @@ address,name,symbol,evidence
 0x00B76C24,Encode_Game_Options::player_options,src/wonline.cpp::_?player_options@?1??Encode_Game_Options@@YIXPAD@Z@4PADA,The matched wonline.cpp operand at 0x0077E55B resolves to this static. All 9 operands agree on this base.
 0x00B78608,CChatEventSink::OnPublicGameOptions::timer,src/wonline.cpp::_?timer@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@4V?$BasicTimerClass@VSystemTimerClass@@@@A,The matched wonline.cpp operand at 0x007A7EB2 resolves to this static after removing the addend of 4. All 8 operands agree on this base.
 0x00B78620,CChatEventSink::OnUserList::keys,src/wonline.cpp::_?keys@?4??OnUserList@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@@Z@4PADA,The matched wonline.cpp operand at 0x007A712F resolves to this static. All 9 operands agree on this base.
+0x007DD4F4,_cprintf,src/facing.cpp::_cprintf,The recursive exception diagnostic calls this entry at 0x004C85B5. The 17-byte LIBCMT cprintf.obj wrapper calls _output at 0x007DD505 through the operand at 0x007DD4FE.
+0x0081BABC,_vhpscan,src/ccini.cpp::__vhpscan,"The read at 0x004775B3 indexes three pointers to None, Normal and Strong in declaration order."
+0x0084E738,_defaultconfig,src/vqalib/config.cpp::__defaultconfig,VQA_DefaultConfig copies the VQAConfig at 0x007BE645. All 136 bytes match the initialized object in config.cpp.
+0x0087BF50,_iob,src/jshell.cpp::__iob,The vfprintf call loads stderr at 0x0054A8D0 with a 64-byte addend. The 640-byte FILE table is in the LIBCMT _file.obj contribution.
+0x00ABEED4,MillisecondTimerClass::operator double::has_mmx,src/milsectmr.cpp::_?has_mmx@?1???BMillisecondTimerClass@@QBENXZ@4_NA,The address operand at 0x005B1E55 passes the boolean output of Get_CPU_Type alongside cpu_type.
+0x00B78820,"IndexClass<unsigned int, ToolTip const *>::operator[]::x",src/tooltip.cpp::?x@?4???A?$IndexClass@IPBVToolTip@@@@QBEABQBVToolTip@@ABI@Z@4PBV2@B,The two missing-key paths at 0x007247A7 and 0x007249FA return the address of this static pointer in the const index operator.
 0x0089E9F0,StoppingCoordAbs,?StoppingCoordAbs@@3QBVCoord@@B,Initializer 0x0048E480 writes all five infantry stopping coordinates. InfantryClass::Read_INI indexes the same array at +0x1B2 and +0x1B9.
 0x00B05584,StillUpdating,?StillUpdating@@3_NA,Animate_Score_Objs at 0x00690360 clears this byte and ScorePrintClass::Update at 0x00690D60 sets it
 0x00A9FFC8,BlastSurfaces,?BlastSurfaces@@3PAPAVBSurface@@A,Existing matched IonBlastClass::Clear_All at 0x0053D550 deletes and clears the 80 BSurface pointers at this base; relocations at +0x2 and +0x1D.
@@ -397,6 +403,7 @@ address,name,symbol,evidence
 0x0089E7C5,CellClass::Draw_Shroud_Or_Fog_Shape::shapes_loaded,src/ra2asm/cell.asm::_?shapes_loaded@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4_NA,The two retail operands at +0x07 and +0x18 in 0x0047EFE0 independently address this private definition.
 0x0089E794,CellClass::Draw_Shroud_Or_Fog_Shape::shadow_shapes,src/ra2asm/cell.asm::_?shadow_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B,The two retail operands at +0x2A and +0x51 in 0x0047EFE0 independently address this private definition.
 0x0089E790,CellClass::Draw_Shroud_Or_Fog_Shape::fog_shapes,src/ra2asm/cell.asm::_?fog_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B,The two retail operands at +0x34 and +0x46 in 0x0047EFE0 independently address this private definition.
+0x00B0BDB8,PacketLater,?PacketLater@@3PAXA,TibSun conquer.cpp clears PacketLater between GameStatisticsPacketSent and ConnectionLost. The corresponding word at 0x0048CE42 follows GameTimerInUse in the stats.cpp data.
 0x00887644,DepthBuffer,?DepthBuffer@@3PAVZBuffer@@A,YRpp Drawing.h ZBuffer::Instance at 0x887644; data/symbols.csv agrees; existing real ZBuffer type
 0x00887314,LogicalSurface,?LogicalSurface@@3PAVSurface@@A,YRpp Surface.h DSurface::Temp at 0x887314; independently matched GScreenClass::Input 0x004F4320 saves/restores LogicalSurface around Buttons->Input
 0x00840A70,AudioAllowed,?AudioAllowed@@3HA,Parse_Command_Line clears the flag for -noaudio at operand 0x0052F6DC. The load at 0x0052BBC3 passes it to audio initialization. The base RA2 counterpart is AudioAllowed at 0x007F4CC8.
@@ -610,6 +617,65 @@ address,name,symbol,evidence
 0x00886F90,SidebarRect,,YRpp Surface.h SidebarBounds; TibSun _rect.h SidebarRect; matched CCToolTip::Reset 0x00478DB0 uses the same X/Width fields
 0x0088731C,CompositeSurface,,YRpp Surface.h Composite; TibSun _surface.h CompositeSurface; CCToolTip::Draw 0x00478E30
 0x00A9FA9C,DAT_00A9FA9C_Surface,?DAT_00A9FA9C_Surface@@3PAVDSurface@@A,Matched setup 0x0053BAF0 stores its newly constructed DSurface here; matched teardown 0x0053BB80 deletes and clears the same pointer
+0x00B078B0,SidebarObserverHouseName,?DAT_00B078B0@@3PAGA,StripClass::Draw_It copies the observed house UI name to this buffer at 0x006AA2DA and prints it at 0x006AA397.
+0x00B079B0,SidebarDisabledHelpText,?DAT_00B079B0@@3PAGA,SidebarClass::Help_Text formats the disabled tooltip into this buffer at 0x006AC27E and returns it at 0x006AC28B.
+0x00B0B474,SidebarADDONShape,?DAT_00B0B474@@3PAXA,Init_For_House stores the ADDON.SHP pointer at 0x006A5A44. Draw_It reads it at 0x006A6E3B.
+0x00B0B478,SidebarAnimationLayer1,?DAT_00B0B478@@3PAXA,Draw_It draws this shape at 0x006A6F05 as layer 1 of the three shapes using the same animation frame. DisposeOfArt releases it at 0x006A5C76.
+0x00B0B47C,SidebarAnimationLayer2,?DAT_00B0B47C@@3PAXA,Draw_It draws this shape at 0x006A6F50 as layer 2 of the three shapes using the same animation frame. DisposeOfArt releases it at 0x006A5C93.
+0x00B0B480,SidebarAnimationLayer3,?DAT_00B0B480@@3PAXA,Draw_It draws this shape at 0x006A6F9B as layer 3 of the three shapes using the same animation frame. DisposeOfArt releases it at 0x006A5CAF.
+0x00B0B488,SidebarSIDE1ShapeAllocated,?DAT_00B0B488@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for SIDE1.SHP at 0x006A59F4. DisposeOfArt clears it at 0x006A5C12.
+0x00B0B489,SidebarSIDE2ShapeAllocated,?DAT_00B0B489@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for SIDE2.SHP at 0x006A5A08. DisposeOfArt clears it at 0x006A5C2F.
+0x00B0B48A,SidebarSIDE3ShapeAllocated,?DAT_00B0B48A@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for SIDE3.SHP at 0x006A5A1C. DisposeOfArt clears it at 0x006A5C4C.
+0x00B0B48B,SidebarADDONShapeAllocated,?DAT_00B0B48B@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for ADDON.SHP at 0x006A5A30. DisposeOfArt clears it at 0x006A5C68.
+0x00B0B48C,SidebarAnimationLayer1Allocated,?DAT_00B0B48C@@3_NA,DisposeOfArt tests this flag at 0x006A5C6E before deleting the shape at 0x00B0B478 and clears it at 0x006A5C85.
+0x00B0B48D,SidebarAnimationLayer2Allocated,?DAT_00B0B48D@@3_NA,DisposeOfArt tests this flag at 0x006A5C8B before deleting the shape at 0x00B0B47C and clears it at 0x006A5CA2.
+0x00B0B48E,SidebarAnimationLayer3Allocated,?DAT_00B0B48E@@3_NA,DisposeOfArt tests this flag at 0x006A5CA8 before deleting the shape at 0x00B0B480 and clears it at 0x006A5CBE.
+0x00B0B48F,SidebarGCLOCK2ShapeAllocated,?DAT_00B0B48F@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for GCLOCK2.SHP at 0x006A58BB. DisposeOfArt clears it at 0x006A5CDB.
+0x00B0B490,SidebarOBSALLIShape,?DAT_00B0B490@@3PAXA,Init_For_House stores the OBSALLI.SHP pointer at 0x006A5ACC. Draw_It reads it at 0x006AA0E9.
+0x00B0B494,SidebarOBSSOVIShape,?DAT_00B0B494@@3PAXA,Init_For_House stores the OBSSOVI.SHP pointer at 0x006A5AE0. Draw_It reads it at 0x006AA0E2.
+0x00B0B498,SidebarOBSYURIShape,?DAT_00B0B498@@3PAXA,Init_For_House stores the OBSYURI.SHP pointer at 0x006A5AF4. Draw_It reads it at 0x006AA0DB.
+0x00B0B49C,SidebarRANIShape,?DAT_00B0B49C@@3PAXA,Init_For_House stores the RANI.SHP pointer at 0x006A5B08. Draw_It reads it at 0x006AA17F.
+0x00B0B4A0,SidebarOBSIShape,?DAT_00B0B4A0@@3PAXA,Init_For_House stores the OBSI.SHP pointer at 0x006A5B1C. Draw_It reads it at 0x006AA1CF.
+0x00B0B4A4,SidebarUSAIShape,?DAT_00B0B4A4@@3PAXA,Init_For_House stores the USAI.SHP pointer at 0x006A5B30. Draw_It reads it at 0x006AA187.
+0x00B0B4A8,SidebarJAPIShape,?DAT_00B0B4A8@@3PAXA,Init_For_House stores the JAPI.SHP pointer at 0x006A5B44. Draw_It reads it at 0x006AA18F.
+0x00B0B4AC,SidebarFRAIShape,?DAT_00B0B4AC@@3PAXA,Init_For_House stores the FRAI.SHP pointer at 0x006A5B58. Draw_It reads it at 0x006AA197.
+0x00B0B4B0,SidebarGERIShape,?DAT_00B0B4B0@@3PAXA,Init_For_House stores the GERI.SHP pointer at 0x006A5B6C. Draw_It reads it at 0x006AA19F.
+0x00B0B4B4,SidebarGBRIShape,?DAT_00B0B4B4@@3PAXA,Init_For_House stores the GBRI.SHP pointer at 0x006A5B80. Draw_It reads it at 0x006AA1A7.
+0x00B0B4B8,SidebarDJBIShape,?DAT_00B0B4B8@@3PAXA,Init_For_House stores the DJBI.SHP pointer at 0x006A5B94. Draw_It reads it at 0x006AA1AF.
+0x00B0B4BC,SidebarARBIShape,?DAT_00B0B4BC@@3PAXA,Init_For_House stores the ARBI.SHP pointer at 0x006A5BA8. Draw_It reads it at 0x006AA1B7.
+0x00B0B4C0,SidebarLATIShape,?DAT_00B0B4C0@@3PAXA,Init_For_House stores the LATI.SHP pointer at 0x006A5BBC. Draw_It reads it at 0x006AA1BF.
+0x00B0B4C4,SidebarRUSIShape,?DAT_00B0B4C4@@3PAXA,Init_For_House stores the RUSI.SHP pointer at 0x006A5BD0. Draw_It reads it at 0x006AA1C7.
+0x00B0B4C8,SidebarYRIIShape,?DAT_00B0B4C8@@3PAXA,Init_For_House stores the YRII.SHP pointer at 0x006A5BDC. Draw_It reads it at 0x006AA1D7.
+0x00B0B4CC,SidebarOBSALLIShapeAllocated,?DAT_00B0B4CC@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for OBSALLI.SHP at 0x006A5AB3. DisposeOfArt clears it at 0x006A5CF8.
+0x00B0B4CD,SidebarOBSSOVIShapeAllocated,?DAT_00B0B4CD@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for OBSSOVI.SHP at 0x006A5AC2. DisposeOfArt clears it at 0x006A5D14.
+0x00B0B4CE,SidebarOBSYURIShapeAllocated,?DAT_00B0B4CE@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for OBSYURI.SHP at 0x006A5AD6. DisposeOfArt clears it at 0x006A5D31.
+0x00B0B4CF,SidebarRANIShapeAllocated,?DAT_00B0B4CF@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for RANI.SHP at 0x006A5AEA. DisposeOfArt clears it at 0x006A5D4E.
+0x00B0B4D0,SidebarOBSIShapeAllocated,?DAT_00B0B4D0@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for OBSI.SHP at 0x006A5AFE. DisposeOfArt clears it at 0x006A5E6C.
+0x00B0B4D1,SidebarUSAIShapeAllocated,?DAT_00B0B4D1@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for USAI.SHP at 0x006A5B12. DisposeOfArt clears it at 0x006A5D6A.
+0x00B0B4D2,SidebarJAPIShapeAllocated,?DAT_00B0B4D2@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for JAPI.SHP at 0x006A5B26. DisposeOfArt clears it at 0x006A5D87.
+0x00B0B4D3,SidebarFRAIShapeAllocated,?DAT_00B0B4D3@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for FRAI.SHP at 0x006A5B3A. DisposeOfArt clears it at 0x006A5DA4.
+0x00B0B4D4,SidebarGERIShapeAllocated,?DAT_00B0B4D4@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for GERI.SHP at 0x006A5B4E. DisposeOfArt clears it at 0x006A5DC0.
+0x00B0B4D5,SidebarGBRIShapeAllocated,?DAT_00B0B4D5@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for GBRI.SHP at 0x006A5B62. DisposeOfArt clears it at 0x006A5DDD.
+0x00B0B4D6,SidebarDJBIShapeAllocated,?DAT_00B0B4D6@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for DJBI.SHP at 0x006A5B76. DisposeOfArt clears it at 0x006A5DFA.
+0x00B0B4D7,SidebarARBIShapeAllocated,?DAT_00B0B4D7@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for ARBI.SHP at 0x006A5B8A. DisposeOfArt clears it at 0x006A5E16.
+0x00B0B4D8,SidebarLATIShapeAllocated,?DAT_00B0B4D8@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for LATI.SHP at 0x006A5B9E. DisposeOfArt clears it at 0x006A5E33.
+0x00B0B4D9,SidebarRUSIShapeAllocated,?DAT_00B0B4D9@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for RUSI.SHP at 0x006A5BB2. DisposeOfArt clears it at 0x006A5E50.
+0x00B0B4DA,SidebarYRIIShapeAllocated,?DAT_00B0B4DA@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for YRII.SHP at 0x006A5BC6. DisposeOfArt clears it at 0x006A5E89.
+0x00B0B4DC,SidebarRepairX,?DAT_00B0B4DC@@3HA,The sidebar layout code sets this value at 0x006A52AE. Init_IO uses it as the Repair button X coordinate at 0x006A533F.
+0x00B0B4E0,SidebarRepairY,?DAT_00B0B4E0@@3HA,The sidebar layout code sets this value at 0x006A50C7. Init_IO uses it as the Repair button Y coordinate at 0x006A533A.
+0x00B0B4E4,SidebarPowerOffsetX,?DAT_00B0B4E4@@3HA,The sidebar layout code sets this value at 0x006A50A7. Init_IO uses it as the horizontal offset from Repair to Power at 0x006A53AE.
+0x00B0B4E8,SidebarFirstTabX,?DAT_00B0B4E8@@3HA,The sidebar layout code sets this value at 0x006A52B3. Init_IO uses it as the first tab button X coordinate at 0x006A5423.
+0x00B0B4EC,SidebarTabY,?DAT_00B0B4EC@@3HA,The sidebar layout code sets this value at 0x006A50CF. Init_IO uses it as the common Y coordinate of the tabs at 0x006A5437.
+0x00B0B4F0,SidebarTabSpacing,?DAT_00B0B4F0@@3HA,The sidebar layout code sets this value at 0x006A50B1. Init_IO uses it as the horizontal step between tab buttons at 0x006A541E.
+0x00B0B4F4,SidebarCameoOriginX,?DAT_00B0B4F4@@3HA,The sidebar layout code sets this value at 0x006A5295. Init_IO uses it as the cameo strip X origin at 0x006A54FD.
+0x00B0B4F8,SidebarCameoOriginY,?DAT_00B0B4F8@@3HA,The sidebar layout code sets this value at 0x006A50D7. Init_IO uses it as the cameo strip Y origin at 0x006A5507.
+0x00B0B4FC,SidebarCameoColumnWidth,?DAT_00B0B4FC@@3HA,The sidebar layout code sets this value at 0x006A50BB. Cameos_Width uses it as the spacing between cameo columns at 0x006A8081.
+0x00B0B500,SidebarCameoRowHeight,?DAT_00B0B500@@3HA,The sidebar layout code sets this value at 0x006A51F7. Cameos_Height uses it as the spacing between cameo rows at 0x006A8091.
+0x00B0B504,SidebarCameoAreaHeight,?DAT_00B0B504@@3HA,The sidebar layout code sets this value at 0x006A5244. Init_IO uses it as the visible cameo rectangle height at 0x006A5511.
+0x00B0B508,SidebarUpgradeX,?DAT_00B0B508@@3HA,The sidebar layout code sets this value at 0x006A52A8. Reposition_Sidebar uses it as the Upgrade button X coordinate at 0x006ABEB2.
+0x00B0B50C,SidebarScrollButtonY,?DAT_00B0B50C@@3HA,The sidebar layout code sets this value at 0x006A525A. Reposition_Sidebar uses it as the Y coordinate of both scroll buttons at 0x006ABEAC.
+0x00B0B510,SidebarWaypointOffsetX,?DAT_00B0B510@@3HA,The sidebar layout code sets this value at 0x006A5250. Reposition_Sidebar uses it as the horizontal offset from Upgrade to Waypoint at 0x006ABEE5.
+0x00B0B514,SidebarScrollStep,?DAT_00B0B514@@3HA,The sidebar layout code sets this value at 0x006A5289. StripClass::AI uses it as the step added to or subtracted from Slid during scrolling at 0x006A8C35.
 0x00B0B518,SidebarClass::IsToBlitSidebar,,"Matched Blit_Sidebar 0x006A70E0 reads at 0x006A7143, clears at 0x006A7166 and sets at 0x006A723A; TibSun sidebar.cpp static flag"
 0x008A0DE8,DSurface::HalfbrightMask,?HalfbrightMask@DSurface@@1GA,DSurface::Create_Primary at 0x004BA770 stores the mask for RGB 127 at +0x354. DSurface::Blend_Pixel reads it at +0x35.
 0x008A0DEA,DSurface::QuarterbrightMask,?QuarterbrightMask@DSurface@@1GA,DSurface::Create_Primary at 0x004BA770 stores the mask for RGB 63 at +0x392. DSurface::Blend_Pixel reads it at +0x1E and +0x5B.
@@ -1052,6 +1118,10 @@ address,name,symbol,evidence
 0x007E9AA0,CLSID_MechLocomotion,_CLSID_MechLocomotion,The 16-byte CLSID_MechLocomotion initializer in reference/tibsun/code/ilocos_i.c equals the complete GUID at this address (SHA-256 c1587e1cbcfddf1971e576da3164897e6052b7906b72d697873e313993362fd4). MechLocomotionClass::GetClassID at 0x005B1960 independently copies this GUID.
 0x007F3710,RegisterTheseDLLs,_RegisterTheseDLLs,The two-pointer table at this address contains CLSID_BlowfishObject at 0x007E9500 and the string blowfish.dll. It equals RegisterTheseDLLs in TibSun startup.cpp; iblowfish_i.c independently supplies the exact Blowfish GUID. The loop's end is the adjacent address 0x007F3718.
 0x007E94F0,LIBID_BlowfishLibrary,_LIBID_BlowfishLibrary,All 16 bytes match the Tiberian Sun iblowfish_i.c definition in retail GUID order.
+0x00B0BCE8,AutoPlayMutex,?DAT_00B0BCE8@@3PAXA,WinMain stores the OpenMutex result at 0x006BBEFE and the CreateMutex result at 0x006BBF62. Prog_End closes this second handle before AppMutex. This matches AutoPlayMutex in TibSun startup.cpp.
+0x00B0BCEC,dwRegisterTiberianSun,?DAT_00B0BCEC@@3KA,WinMain passes this address to RegisterActiveObject for ApplicationInstance at 0x006BD6B2. Prog_End revokes the registration at 0x006BEBD2. TibSun startup.cpp names this cookie dwRegisterTiberianSun.
+0x00B0BCF0,StartupMouseShapes,?DAT_00B0BCF0@@3PBVShapeSet@@B,Init_Game stores the MOUSE.SHA load result at 0x0052C359 and passes it to Set_Cursor at 0x0052C373. Emergency_Exit reads the same pointer at 0x006BED00.
+0x00B0BCF4,StartupMouseShapesAllocated,?DAT_00B0BCF4@@3_NA,Init_Game passes this flag by reference to the MOUSE.SHA loader at 0x0052C348. Emergency_Exit tests it before freeing the shapes at 0x006BECEC and clears it at 0x006BED36.
 0x00840A74,dwRegisterMap,?dwRegisterMap@@3KA,"Emergency_Exit at 0x006BEC60 (src/startup.cpp) loads dwRegisterMap at 0x006BEC9D, passes it to RevokeActiveObject, and resets the same DWORD to -1 at 0x006BECB0."
 0x008870C0,INI_RA2MD,?INI_RA2MD@@3VCCINIClass@@A,Prog_End at 0x006BE1C0 (src/startup.cpp) passes this CCINIClass object to Clear at 0x006BE3B3 and 0x006BE3BF; YRpp CCINIClass::INI_RA2MD independently names the same address.
 0x00887598,WinVersion,?WinVersion@@3VWindowsVersionInfo@@A,IPXInterfaceClass::Get_Network_Card_Address at 0x007B0DD0 (src/wspipx.cpp) evaluates WinVersion.Is_Win95(); the native instruction at 0x007B0E54 reads the object's major-version field at this base address.
@@ -1667,8 +1737,8 @@ address,name,symbol,evidence
 0x008B3F14,Game_Time,?Game_Time@@3VGameTimeClass@@A,Matched initializer _$E2 in src/gametime.cpp initializes it; 3 references in 3 matched functions agree
 0x00A8ECD8,DropPodVoxel,?DropPodVoxel@@3UVoxelDataStruct@@A,Matched initializer _$E353 in src/globals.cpp initializes it; 3 references in 2 matched functions agree
 0x00B05478,ScenUnusedTimer,?ScenUnusedTimer@@3V?$CDTimerClass@VSystemTimerClass@@@@A,Matched initializer _$E279 in src/scenario.cpp initializes it; 3 references in 1 matched function agree
-0x00B77F54,g_WDTUnusedPointer1,?g_WDTUnusedPointer1@@3V?$WDTPointer@X@@A,Matched initializer _$E88 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77F60,g_WDTUnusedPointer2,?g_WDTUnusedPointer2@@3V?$WDTPointer@X@@A,Matched initializer _$E93 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77F54,g_WDTUnusedPointer1,?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A,TibSun worlddom.cpp g_WDTUnusedPointer1. Initializer 0x007B0090 and exit callback 0x007B00B0 and accessors 0x007B0310 and 0x007B0320 use the same owning pointer.
+0x00B77F60,g_WDTUnusedPointer2,?g_WDTUnusedPointer2@@3V?$WDTPointer@D@@A,TibSun worlddom.cpp g_WDTUnusedPointer2. Initializer 0x007B00D0 and exit callback 0x007B00F0 and accessors 0x007B0340 and 0x007B0350 use the same owning pointer.
 0x0087F7B8,GameMap,?GameMap@@3V?$_com_ptr_t@V?$_com_IIID@UIGameMap@@$1?IID_IGameMap@@3U_GUID@@B@@@@A,Matched initializer _$E88 in src/_map.cpp initializes it; 2 references in 2 matched functions agree
 0x007E9AE0,IID_IRTTITypeInfo,_IID_IRTTITypeInfo,2 references across 2 translation units agree on this base
 0x007E9B20,IID_ISwizzle,_IID_ISwizzle,2 references across 2 translation units agree on this base
@@ -5925,6 +5995,7 @@ address,name,symbol,evidence
 0x00B0CEA0,PIXELS_PER_LEPTON,src/tactical.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/tactical.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0CD90,CELL_SLOPE_ANGLE,src/tactical.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/tactical.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0CE20,CELL_DIAG_SLOPE_ANGLE,src/tactical.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/tactical.cpp initializes it; 1 reference in 1 matched function agrees
+0x007F4190,Pick_Scan_Distance::scan_cells,src/tactical.cpp::_?scan_cells@?1??Pick_Scan_Distance@@YIHH@Z@4HB,The CodeView object places 6 between ONE_RAD and Cell_Shadow::_shadow. The 276 bytes starting at 0x007F4180 match RA2 1.006 at 0x007AC3A8. Both picking paths scan six diagonal cells.
 0x007F4194,Tactical::Cell_Shadow::_shadow,src/tactical.cpp::_?_shadow@?1??Cell_Shadow@Tactical@@QAEHABVCell@@_N@Z@4QBDB,Its 256 initial bytes in src/tactical.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007F43B8,ISO_TILE_SIZE,src/taction.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/taction.cpp equal the exe's here; src/taction.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00B0E6C0,PIXELS_PER_LEPTON,src/taction.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/taction.cpp initializes it; 1 reference in 1 matched function agrees
@@ -6919,4 +6990,3 @@ address,name,symbol,evidence
 0x0089EC28,Powerups::Arguments,?Arguments@Powerups@@3PANA,RulesClass::Powerups accesses the double arguments at 0x00673EA8. The save and load operands at 0x0067F96A and 0x0067FCC3 agree on the base of the 19 entries.
 0x0089ECC0,Powerups::Naval,?Naval@Powerups@@3PA_NA,The water check at 0x00481D5D and the stores at 0x00673F66 and 0x00673F81 agree with the 19 flags immediately after Powerups::Arguments.
 0x00A8F900,GameStatisticsPacketSent,?DAT_00A8F900@@3EA,The internet game reset at 0x0048CE3C and the statistics send at 0x006C87A5 match the flag in TibSun conquer.cpp and stats.cpp. Main_Loop_End checks it through 0x0055D102.
-0x00B0BDB8,PacketLater,?DAT_00B0BDB8@@3HA,TibSun conquer.cpp clears PacketLater between GameStatisticsPacketSent and ConnectionLost. The corresponding word at 0x0048CE42 follows GameTimerInUse in the stats.cpp data.
