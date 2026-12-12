@@ -25,9 +25,11 @@ RUNS = {
     "abuffer.obj": (0x00817860, 0x008178A7),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
+    "dropship.obj": (0x008203A8, 0x00820491),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
     "infatype.obj": (0x008257F8, 0x008258AC),
+    "ini.obj": (0x00825A90, 0x00825B62),
     "init.obj": (0x00826978, 0x00826F83),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "mschoice.obj": (0x00830380, 0x008304A4),
@@ -44,6 +46,11 @@ RUNS = {
 # These complete descriptor runs end at different offsets before ordering
 # because the two profiles can emit a different last descriptor.
 COMPILED_ENDS = {
+    # DropShip aligns the next string at 0x00820494 in either order.
+    # In INI, the two bracket strings move back four bytes and the next
+    # eight-byte-aligned descriptor still starts at 0x00825B70.
+    "dropship.obj": (0x00820494,),
+    "ini.obj": (0x00825B68,),
     "astar.obj": (0x008188AE,),
     "base.obj": (0x00818990,),
     "convert.obj": (0x0081F040,),
