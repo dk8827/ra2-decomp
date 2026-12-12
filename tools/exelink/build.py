@@ -51,7 +51,7 @@ def reconstructed_routines(objdir):
 # functions in retail. /Gy keeps both kinds individually orderable by LINK.
 RETAIL_FUNCTION_COMDATS = {"src/mpobserver.cpp"}
 # /Z7 retains the original scalar constants in these native contributions.
-RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/dropship.cpp", "src/techno.cpp"}
+RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/bullet.cpp", "src/dropship.cpp", "src/techno.cpp"}
 
 # /Z7 also retains compiler storage for these original read-only constants.
 RETAIL_CODEVIEW_SOURCES.update({

@@ -115,7 +115,7 @@ def resize_readonly(obj, section, payload, comdat):
     return True
 
 
-def share(objects, entry, starts, read_retail):
+def share(objects, entry, starts, read_retail, *, keep_volume=False):
     source, alias, dest, existing, va, consumer, function, addresses, comdat = entry
     donor, owner, caller = (objects[name] for name in (source, dest, consumer))
     old = read_scalar(donor, alias, 4, va, read_retail)
@@ -131,10 +131,25 @@ def share(objects, entry, starts, read_retail):
             or any(s.value >= removed.value and s.index != removed.index and s.name != section.name
                    for s in donor.coff.symbols if s.section == section.number)):
         return False
+    if keep_volume and (entry != SHARED[1] or removed.value != 16
+                        or section.data[:16] != read_retail(0x007E9B50, 16)):
+        return False
     if not resize_readonly(donor, section, section.data[:removed.value], comdat):
         return False
     struct.pack_into("<Ih", donor.records[removed.index], 8, 0, 0)
-    owner.add_symbol(alias, retained.value, retained.section, 0, CLASS_EXTERNAL)
+    if keep_volume:
+        # Globals' geometry is immediately followed by the vector vtables.
+        # Keep both compiled floats live on layouts without the full pooling
+        # pass. Move the separate volume contribution to House, where the
+        # two retail Voc references resolve, retaining its section flags.
+        number = owner.add_data_section(donor, section)
+        payload = section.data[removed.value:]
+        owner.data[number - 1] = payload
+        # add_data_section copies the donor's auxiliary record by reference.
+        owner.records[-1] = struct.pack("<I14x", len(payload))
+        owner.add_symbol(alias, 0, number, 0, CLASS_EXTERNAL)
+    else:
+        owner.add_symbol(alias, retained.value, retained.section, 0, CLASS_EXTERNAL)
     return True
 
 
@@ -396,12 +411,50 @@ def place_smoke_decay(raw, starts, read_retail):
     return reorder(raw, obj.coff, [[section.number, *slots]])
 
 
+# Bounce's rotation scale is used at the earlier Anim address. Keep the local
+# copy first even when the separate cross-object sharing pass cannot run.
+BOUNCE_INIT = "?Init@BounceClass@@QAEXABVCoord@@NNNN@Z"
+BOUNCE_LITERALS = (
+    (BOUNCE_SCALE, 4, SHARED[0][4], SHARED[0][6], SHARED[0][7]),
+    ("__real@8@4000a000000000000000", 8, 0x007E3D80, "?AI@BounceClass@@QAE?AW4BounceResultType@@XZ", (0x0043A08E,)),
+    ("__real@8@3ffec90fdaa22168c000", 8, 0x007E3D88, BOUNCE_INIT, (0x00439736,)),
+    ("__real@8@4000c000000000000000", 8, 0x007E3D90, BOUNCE_INIT, (0x004396E3,)),
+)
+
+
+def order_bounce(raw, starts, read_retail):
+    """Order the four compiler literals by their targets in Init and AI."""
+    obj = Object(raw)
+    slots = []
+    for name, width, address, function, uses in BOUNCE_LITERALS:
+        entry = read_scalar(obj, name, width, address, read_retail)
+        if entry is None:
+            return raw
+        symbol, section, _ = entry
+        if (symbol.value or len(section.data) != width or not section.flags & SCN_LNK_COMDAT
+                or section_alignment(raw, section.number) != width or obj.lines[section.number - 1]):
+            return raw
+        try:
+            definition = obj.section_definition(section)
+        except ValueError:
+            return raw
+        if obj.records[definition.index + 1][14] != COMDAT_ANY:
+            return raw
+        sites = {verified_operand(obj, function, a, address, name, starts, read_retail) for a in uses}
+        if None in sites or len(sites) != len(uses) or incoming(obj, name) != sites:
+            return raw
+        slots.append(section.number)
+    scale, threshold, pitch, speed = slots
+    if not pitch < speed < scale < threshold:
+        return raw
+    return reorder(raw, obj.coff, [slots])
+
+
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
     starts = {row["symbol"]: row["address"] for row in rows}
     paths = share_cell_fog(paths, out, starts, read_retail)
-    starts = {row["symbol"]: row["address"] for row in rows}
     particles = [p for p in paths if p.name == "partsys.obj"]
     if len(particles) == 1:
         original = particles[0].read_bytes()
@@ -412,6 +465,16 @@ def stage(paths, out, rows, read_retail):
             particle = directory / particles[0].name
             particle.write_bytes(placed)
             paths = [particle if p == particles[0] else p for p in paths]
+    bounce = [p for p in paths if p.name == "bounce.obj"]
+    if len(bounce) == 1:
+        source, = bounce
+        raw = source.read_bytes()
+        ordered = order_bounce(raw, starts, read_retail)
+        if ordered != raw:
+            target = out / "bounce-literals" / source.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(ordered)
+            paths = [target if p == source else p for p in paths]
     required = {name for entry in SHARED for name in (entry[0], entry[2], entry[5])} | {"mapgen.obj"}
     found = {p.name: p for p in paths if p.name in required}
     if found.keys() != required or sum(p.name in required for p in paths) != len(required):
@@ -420,9 +483,16 @@ def stage(paths, out, rows, read_retail):
         return paths
     raw = {name: p.read_bytes() for name, p in found.items()}
     objects = {name: Object(data) for name, data in raw.items()}
-    if not all(share(objects, entry, starts, read_retail) for entry in SHARED):
-        return paths
     if not separate(objects["mapgen.obj"], starts, read_retail):
+        if not share(objects, SHARED[1], starts, read_retail, keep_volume=True):
+            return paths
+        directory = out / "house-volume"
+        directory.mkdir(exist_ok=True)
+        changed = {"globals.obj", "house.obj"}
+        for name in changed:
+            (directory / name).write_bytes(objects[name].build())
+        return [directory / p.name if p.name in changed else p for p in paths]
+    if not all(share(objects, entry, starts, read_retail) for entry in SHARED):
         return paths
     other_paths = (p for p in paths if p != found["mapgen.obj"])
     place_vegetation(objects["mapgen.obj"], raw["mapgen.obj"], other_paths, starts, read_retail)
@@ -472,6 +542,7 @@ def mapgen_road_slices(data, read):
             or data[264:288] != read(0x007ED740, 24) or data[288:292] != read(0x007ED738, 4)
             or data[292:304] != read(0x007ED764, 12) or data[304:308] != read(0x007ED774, 4)
             or data[308:320] != read(0x007ED780, 12) or data[496:504] != read(0x007ED778, 8)
+            or data[320:336] != read(0x007ED790, 16)
             or data[336:356] != read(0x007ED7A8, 20) or data[376:380] != read(0x007ED7D0, 4)
             or data[384:440] != read(0x007ED7D8, 56) or data[448:456] != read(0x007ED810, 8)
             or data[440:448] != read(0x007ED818, 8) or data[456:472] != read(0x007ED820, 16)
@@ -479,13 +550,14 @@ def mapgen_road_slices(data, read):
             or data[360:376] != read(0x007ED7C0, 16) or data[356:360] + data[380:384] != bytes(8)):
         return None
 
-    # Keep the road and lights together in the compact prefix. The three
-    # Seed_Land_Type1 doubles start 0x100 bytes after ISO_TILE_SIZE in the CD.
-    # Pair the patch and shore integers to reclaim their alignment gaps for
-    # the separate road double.
-    return (((472, 488), (256, 320), (336, 344), (96, 232)) + angles
-            + ((320, 336), (232, 256), (360, 376), (384, 440), (448, 456),
-               (440, 448), (456, 472), (344, 356), (376, 380), (496, 504)))
+    # Relative to ISO_TILE_SIZE, both land fraction sets start at their CD
+    # offsets (+0x100 and +0x120), followed by Get_Angle_Score at +0x170.
+    # Pack the two integer limits together between the land sets. Keep the
+    # vegetation doubles and the urban count/score group intact.
+    return (((472, 488), (256, 264), (336, 344), (448, 456), (440, 448),
+             (456, 472), (308, 320), (292, 304), (96, 232)) + angles
+            + ((344, 356), (376, 380), (232, 256), (288, 292), (304, 308),
+               (264, 288), (384, 440), (320, 336), (496, 504), (360, 376)))
 
 
 def compact_mapgen(obj, starts, read):

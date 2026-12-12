@@ -16,6 +16,42 @@ from place_reconstructed import Object
 
 
 class NativeReadonlyLiteralTests(unittest.TestCase):
+    def test_bounce_order_requires_all_six_operands_and_their_original_values(self):
+        from native_readonly_literals import BOUNCE_LITERALS, order_bounce
+
+        writer = ObjectWriter()
+        retail, starts = {}, {}
+        for i in (2, 3, 0, 1):
+            name, width, address, function, uses = BOUNCE_LITERALS[i]
+            retail[address] = bytes([i + 1]) * width
+            flags = 0x40301040 if width == 4 else 0x40401040
+            writer.sections.append((".rdata", flags, retail[address], [name], True, ()))
+            starts[function] = min(starts.get(function, uses[0] - 2), uses[0] - 2)
+        for function, begin in starts.items():
+            sites = [(a, name, addr) for name, _, addr, fn, uses in BOUNCE_LITERALS
+                     if fn == function for a in uses]
+            data = bytearray(max(a for a, _, _ in sites) - begin + 6)
+            for a, name, addr in sites:
+                retail[a - 2] = bytes(2) + struct.pack("<I", addr) + bytes(2)
+            writer.add_code_comdat([function], len(data), fill=data,
+                                   relocs=[(a - begin, name, REL_DIR32) for a, name, _ in sites])
+        obj = Object(writer.build())
+        for name, *_ in BOUNCE_LITERALS:
+            struct.pack_into("<H", obj.records[obj.externals[name].index], 14, 0)
+        raw = obj.build()
+
+        def read(a, n):
+            return retail[a][:n]
+
+        ordered = order_bounce(raw, starts, read)
+        self.assertEqual([s.data for s in Object(ordered).coff.sections if s.name == ".rdata"],
+                         [retail[addr] for _, _, addr, _, _ in BOUNCE_LITERALS])
+        self.assertEqual(order_bounce(ordered, starts, read), ordered)
+        for address, old in list(retail.items()):
+            retail[address] = bytes(len(old))
+            self.assertEqual(order_bounce(raw, starts, read), raw)
+            retail[address] = old
+
     def check_operand(self, kind=REL_DIR32, addend=0, old="pooled", target=0x007ED778):
         # Grouped code has an offset inside the section as well as the offset
         # from the retail function start. Check that both are used.
@@ -168,7 +204,7 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         original[356:360] = original[380:384] = bytes(4)
         starts = {0x007ED620: 96, 0x007ED71C: 228, 0x007ED990: 256, 0x007ED740: 264,
                   0x007ED738: 288, 0x007ED764: 292, 0x007ED774: 304, 0x007ED780: 308,
-                  0x007ED778: 496, 0x007ED7A8: 336, 0x007ED7D0: 376, 0x007ED7C0: 360,
+                  0x007ED778: 496, 0x007ED790: 320, 0x007ED7A8: 336, 0x007ED7D0: 376, 0x007ED7C0: 360,
                   0x007ED7D8: 384, 0x007ED810: 448, 0x007ED818: 440, 0x007ED820: 456,
                   0x007ED844: 472}
         weights = original[488:496] + original[8:16] + original[:8] + original[16:96]
@@ -190,11 +226,14 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         self.assertEqual(packed[96:232], original[96:232])
         self.assertEqual(packed[232:336], weights)
         self.assertEqual(packed[352:376], original[232:256])
-        self.assertEqual(packed[392:480], original[384:440] + original[448:456]
-                         + original[440:448] + original[456:472])
-        self.assertEqual(packed[480:496], original[344:356] + original[376:380])
-        self.assertEqual(packed[496:], original[496:])
-        for offset in (0, 56, 232, 336, 356, 380, 384, 440, 448, 456, 472, 496):
+        self.assertEqual(packed[40:72], original[448:456] + original[440:448] + original[456:472])
+        self.assertEqual(packed[336:352], original[344:356] + original[376:380])
+        self.assertEqual(packed[376:384], original[288:292] + original[304:308])
+        self.assertEqual(packed[384:408], original[264:288])
+        self.assertEqual(packed[408:464], original[384:440])
+        self.assertEqual(packed[464:480], original[320:336])
+        self.assertEqual(packed[480:], original[496:] + original[360:376])
+        for offset in (0, 56, 232, 264, 288, 304, 320, 336, 356, 380, 384, 440, 448, 456, 472, 496):
             altered = original.copy()
             altered[offset] ^= 1
             self.assertIsNone(mapgen_road_slices(altered, read))
