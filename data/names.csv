@@ -184,7 +184,7 @@ address,name,symbol,evidence
 0x00B0CC40,CommandBarStatics::ButtonB,,constructed by initialiser 0x006CFC40
 0x0071BB90,TerrainClass::TerrainClass,??0TerrainClass@@QAE@PBVTerrainTypeClass@@ABVCell@@@Z,YRpp TerrainClass(TerrainTypeClass*; CellStruct*); the (type; cell) overload with ret 8
 0x0071BDF0,TerrainClass::TerrainClass,??0TerrainClass@@QAE@XZ,no-argument constructor (calls ObjectClass default 0x005F3900); called by TClassFactory<TerrainClass>::CreateInstance 0x006BF390
-0x0087E8B8,Search,,TS global (_astar.h); 0x00746000 and 0x005221D0 match calling Search.Test_Cell_Walk
+0x0087E8B8,Search,?Search@@3VAStarClass@@A,TS global (_astar.h); 0x00746000 and 0x005221D0 match calling Search.Test_Cell_Walk
 0x0042D170,AStarClass::Test_Cell_Walk,,TS name (astar.h); six arguments and ret 0x18 as called by 0x00746000 and 0x005221D0
 0x00481A00,CellClass::Goodie_Check,,TS name (cell.h); returns bool in al with ret 4 as called by 0x0054C550
 0x00B0CEC8,Tactical::SelectableObjects,,TS name (tactical.h); the selectable-object array 0x006DC430 walks
@@ -515,8 +515,15 @@ address,name,symbol,evidence
 0x007CBB76,wcstoul,,"LIBCMT wcstol.obj: calls _wcstoxl 0x007CB9CF with flags 1; called by 0x006CA5A0, matched"
 0x0087F5D8,BombListInstance,,BombListClass global (YRpp BombListClass::Instance); built by _$E43 0x0040B540 and destroyed by _$E41 0x0040B5C0 with no $S guard
 0x00887308,VisibleSurface,,TibSun _surface.h VisibleSurface (YRpp DSurface::Primary); its neighbours sit at TibSun's surface offsets
+0x007EED18,MultiplayerDialogSettingsName,src/multiplayer.cpp::_DAT_007EED18,Points to MultiplayerDialogSettings at 0x0083079C. MultiplayerGameMode tests the section at 0x005D5C8A and reads four settings through the same pointer.
+0x00ABFDD4,ObserverStartAssigned,?DAT_00ABFDD4@@3_NA,AssignStartingPositionsToHouse clears this flag at 0x005D68D3 and sets it for the observer at a random cell (0x005D69D2) or an occupied one (0x005D6BA6).
+0x00ABFDD5,ObserverStartShared,?DAT_00ABFDD5@@3_NA,AssignStartingPositionsToHouse tests this flag at 0x005D69FC and sets it when a house takes the observer cell (0x005D6A09) or the observer takes an occupied cell (0x005D6BA1).
+0x00B73E44,ManglerServerNames,?DAT_00B73E44@@3PAY0IA@DA,OnServerList clears the host array at 0x007A499F and copies each mangler hostname into a 128-byte slot at 0x007A4A34. FirewallHelperClass::Detect loads the array address at 0x005D94E5.
+0x00B76338,ManglerServerPorts,?DAT_00B76338@@3PAHA,OnServerList clears the port array at 0x007A49B0 and stores the parsed port at 0x007A4A75. FirewallHelperClass::Detect loads the paired array address at 0x005D94DD.
+0x00B77E1C,ManglerServerCount,?DAT_00B77E1C@@3HA,OnServerList resets this count at 0x007A49A4 and increments it for each mangler host at 0x007A4AA7. FirewallHelperClass::Detect tests it at 0x005D94F7.
+0x00B77E20,CurrentManglerServer,?DAT_00B77E20@@3HA,OnServerList stores the selected index at 0x007A4B9E and logs CurrentManglerServer. Get_Next_Mangled_Source_Port reads it at 0x005DA140 to index both the name and port arrays.
 0x00ABCB78,LineTrailArray,,DynamicVectorClass<LineTrail *> (YRpp LineTrail::Array); walked by LineTrail::Process_All
-0x00ABFEC8,FirewallHelper,,FirewallHelperClass global (Renegade nat.cpp FirewallHelper); built by $E44 0x005D8F90 and Clear()ed by MainOpt 0x00560480
+0x00ABFEC8,FirewallHelper,?FirewallHelper@@3VFirewallHelperClass@@A,FirewallHelperClass global (Renegade nat.cpp FirewallHelper); built by $E44 0x005D8F90 and Clear()ed by MainOpt 0x00560480
 0x00B052D0,OwnerTalk,,OwnerTalkClass global (rocket2.cpp); built by its initialiser 0x00663800 and called with mov ecx 0xB052D0 from IPXManagerClass::Service
 0x00ABC2B8,IsometricTileTypeClass::RoughTile,,stored from the RoughTile lookup result in 0x00545150 (isotype.h static)
 0x00ABB104,IsometricTileTypeClass::SandTile,,stored from the SandTile lookup result in 0x00545150 (isotype.h static)
@@ -535,17 +542,17 @@ address,name,symbol,evidence
 0x00ABC1D8,IsometricTileTypeClass::RampStart,?RampStart@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/RampBase and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x00ABC2B0,IsometricTileTypeClass::PaveTile,?PaveTile@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/PaveTile and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x008B4138,Tubes,,0x00727FD0 TubeClass::TubeClass adds this to the vector at 0x008B4138 (mov ecx and call through [0x8b4138])
-0x00B1CFC0,UnitCompositeDirtyRect,,0x0073B470 UnitClass::Unit_Draw_Voxel reads and writes it at +0/+4/+8/+C
+0x00B1CFC0,UnitCompositeDirtyRect,?UnitCompositeDirtyRect@@3V?$TRect@H@@A,0x0073B470 UnitClass::Unit_Draw_Voxel reads and writes it at +0/+4/+8/+C
 0x00816328,_AUD_driver,src/wpaudio/drv_dsnd.cpp::__AUD_driver,"drv_dsnd static AudioDriver: NULL then the 11 driver entry points 0x0040A260-0x0040A790; held by _AUD_system_master"
 0x00816358,_AUD_system_master,src/wpaudio/drv_dsnd.cpp::__AUD_system_master,"drv_dsnd static AudioSystemMaster {""Direct Sound Driver V2.0"",0,0,0,'AUDm',load,unload,open,close,&_AUD_driver}; layout equals EA WPAudio AUD_DSoundDriver.cpp"
-0x00816380,AUD_log_table,,"drv_dsnd static int[101] {-10000,-6644,...,0}, EA AUD_DSoundDriver.cpp's table; read by audioUpdate 0x0040A6D0"
+0x00816380,AUD_log_table,src/wpaudio/drv_dsnd.cpp::_AUD_log_table,"drv_dsnd static int[101] {-10000,-6644,...,0}, EA AUD_DSoundDriver.cpp's table; read by audioUpdate 0x0040A6D0"
 0x00815E98,audioData,,"auddev static AudioData * initialised to &audioDataStruct (0x0087DD88); read by AudioSetUp 0x00402940"
 0x0087DD88,audioDataStruct,,"auddev static AudioData; only 0x00815E98 holds its address"
 0x0087DE2C,audioInitialized,,AudioSetUp at 0x00402940 sets this flag and AudioCloseDown at 0x00402990 clears it after unloading all devices and systems
 0x0087DE28,audioExclusiveSystemLoaded,,AudioLoadSystem at 0x00402AF0 sets this flag for an exclusive system and AudioUnloadSystem at 0x00402B80 clears it
 0x00402990,AudioCloseDown,,The final call from audio shutdown at 0x00406D40 destroys all devices and unloads all systems
 0x00816108,eventsOn,,AudioEventTurnOff 0x00406730 clears this flag; AudioEventTurnOn 0x00406740 sets it and AudioEventOn 0x00406750 returns it
-0x0087E8A8,AlphaLightingRemapInit,,"TibSun _alpha.cpp global; static initialiser 0x0040AD60 builds it and registers its atexit 0x0040AD80"
+0x0087E8A8,AlphaLightingRemapInit,?AlphaLightingRemapInit@@3VAlphaLightingRemapInitClass@@A,"TibSun _alpha.cpp global; static initialiser 0x0040AD60 builds it and registers its atexit 0x0040AD80"
 0x0087E294,AudioIDXData::Instance,,"YRpp AudioIDXData::Instance; set by AudioIDXData::Create in audevent.cpp"
 0x00822D80,FPU_FLAG,_FPU_FLAG,set_control_word and _ftol share the archive FPU flag initialized to 0xE7F
 0x0084E860,UseCMOV,_UseCMOV,detproc.asm stores the conditional move enable flag at CPUType minus three
@@ -693,7 +700,7 @@ address,name,symbol,evidence
 0x008A0DD0,DSurface::RedRight,?RedRight@DSurface@@2HA,YRpp Drawing.h RedShiftLeft; TibSun and canonical Build_Hicolor_Pixel shift right by *Left and left by *Right; verified in 0x00478E30
 0x0087F770,Keyboard,?Keyboard@@3PAUKeyboardClass@@A,"YRpp InputManagerClass::Instance; Custom_Message_Box_Proc passes it to matched WWKeyboardClass::Put (0x0054F1C0), Mouse_Left_Release queries its left Shift state, and the Wonline modal loop clears it (WWKeyboardClass::Clear, 0x0054F720) before and after"
 0x006D6070,Tactical::Set_Tactical_Position(Coord const &),?Set_Tactical_Position@Tactical@@QAEXABVCoord@@@Z,YRpp TacticalClass::SetTacticalPosition takes a CoordStruct reference; DisplayClass::Compute_Start_Pos at 0x004AC64D passes the coordinate to this overload
-0x0087E880,thread_access,,DirectSound audioLoad passes this critical section to InitializeCriticalSection at 0x0040947A and AUD_service_thread enters and leaves it at 0x004095F0 and 0x00409823
+0x0087E880,thread_access,src/wpaudio/drv_dsnd.cpp::_thread_access,DirectSound audioLoad passes this critical section to InitializeCriticalSection at 0x0040947A and AUD_service_thread enters and leaves it at 0x004095F0 and 0x00409823
 0x00ABDC50,InvalidCell,,YRpp MapClass::InvalidCell; returned by 0x005657A0 for invalid cells
 0x00A8ED28,IsometricTileTypes,,YRpp IsometricTileTypeClass::Array; tile vector used by Recalc_Attributes
 0x0047CA80,CellClass::Fixup_LAT,,YRpp CellClass::SetupLAT; the land-transition fixup called by Recalc_Attributes
@@ -1681,6 +1688,8 @@ address,name,symbol,evidence
 0x007F4914,TechnoClass::Get_Z_Fudge_Column::_last_under_bridge_tile,src/techno.cpp::_?_last_under_bridge_tile@?1??Get_Z_Fudge_Column@TechnoClass@@QBEHXZ@4HB,CodeView emits 16 at offset 0x14 in techno.obj .rdata. These four constants precede BodyShape in the object and follow it in both games. The 176-byte block at 0x007F4880 matches RA2 1.006 at 0x007ACAA0.
 0x007F4918,TechnoClass::Get_Z_Adjust::_tall_tile_z_adjust,src/techno.cpp::_?_tall_tile_z_adjust@?1??Get_Z_Adjust@TechnoClass@@UBEHXZ@4HB,CodeView emits -2 at offset 0x18 in techno.obj .rdata. These four constants precede BodyShape in the object and follow it in both games. The 176-byte block at 0x007F4880 matches RA2 1.006 at 0x007ACAA0.
 0x007F491C,TechnoClass::Get_Z_Adjust::_default_tile_z_adjust,src/techno.cpp::_?_default_tile_z_adjust@?1??Get_Z_Adjust@TechnoClass@@UBEHXZ@4HB,CodeView emits -1 at offset 0x1C in techno.obj .rdata. These four constants precede BodyShape in the object and follow it in both games. The 176-byte block at 0x007F4880 matches RA2 1.006 at 0x007ACAA0.
+0x007F4920,TechnoClass::Get_Z_Adjust::_unload_z_adjust,src/techno.cpp::_?_unload_z_adjust@?1??Get_Z_Adjust@TechnoClass@@UBEHXZ@4HB,CodeView emits -3 at offset 0x20 in techno.obj .rdata. The adjustment at 0x007043D7 is immediate. Inferred from the adjacent depth constants in the shared 176-byte YR and RA2 block.
+0x007F4924,TechnoClass::Get_Z_Adjust::_refinery_z_adjust,src/techno.cpp::_?_refinery_z_adjust@?1??Get_Z_Adjust@TechnoClass@@UBEHXZ@4HB,CodeView emits -14 at offset 0x24 in techno.obj .rdata. The adjustment at 0x00704417 is immediate. Inferred from the adjacent depth constants in the shared 176-byte YR and RA2 block.
 0x007E3E88,BuildingClass::INI_NAME,?INI_NAME@BuildingClass@@0QBDB,Src/building.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 5 references in 3 matched functions agree
 0x007E2A18,AITriggerTypeClass::INI_NAME,?INI_NAME@AITriggerTypeClass@@0QBDB,This pointer in the executable names the AITriggerTypes INI section. AITriggerTypeClass::Write_All reads it at 0x0041F490 and the corresponding reader uses the same pointer.
 0x007E2A1C,AITriggerTypeClass::INI_NAME_ENABLE,?INI_NAME_ENABLE@AITriggerTypeClass@@0QBDB,This pointer in the executable names the AITriggerTypesEnable INI section. AITriggerTypeClass::Write_All reads it at 0x0041F529 and the corresponding reader uses the same pointer.
@@ -1734,7 +1743,11 @@ address,name,symbol,evidence
 0x00AA1094,IsometricTileTypeClass::PavedRoadSlopes,?PavedRoadSlopes@IsometricTileTypeClass@@2W4IsometricTileType@@A,3 references across 2 translation units agree on this base
 0x008A009C,PaletteSurface,?PaletteSurface@@3PAUIDirectDrawSurface@@A,3 references across 2 translation units agree on this base
 0x00ABDC50,BlubCell,?BlubCell@@3VCellClass@@A,3 references across 2 translation units agree on this base
+0x008B3F30,GameDialogStartEntries,?DAT_008B3F30@@3PAUGDNameEntry@@A,The initializer at 0x004E4F50 assigns the eight start position labels and a final zero string at 0x004E4FA2. The operand at 0x004E51CF starts the combo loop at the first owner field with a stride of 12.
+0x008B3FC0,GameDialogTeamEntries,?DAT_008B3FC0@@3PAUGDLetterEntry@@A,The initializer at 0x004E5AC0 stores LETTER_A through LETTER_D in 12-byte records. The team combo operands at 0x004E5C1B and 0x004E5C3D delimit the first four entries.
+0x008B4038,GameDialogColorEntries,?DAT_008B4038@@3PAUGDColorEntry@@A,Init_Color_Entries stores the Gold abbreviation at 0x004E43E8 and Gray at 0x004E44AF. Combo_Color checks the owner field at offset 8 in each of the nine 12-byte records.
 0x008B3F14,Game_Time,?Game_Time@@3VGameTimeClass@@A,Matched initializer _$E2 in src/gametime.cpp initializes it; 3 references in 3 matched functions agree
+0x00A8F244,InfantryShadowShape,?DAT_00A8F244@@3PBVShapeSet@@B,InfantryClass::Draw_It tests this pointer at 0x005194F0 and stores the INFSHDW.SHP load result at 0x00519507. It reads the same pointer for Draw_Shape at 0x00519569.
 0x00A8ECD8,DropPodVoxel,?DropPodVoxel@@3UVoxelDataStruct@@A,Matched initializer _$E353 in src/globals.cpp initializes it; 3 references in 2 matched functions agree
 0x00B05478,ScenUnusedTimer,?ScenUnusedTimer@@3V?$CDTimerClass@VSystemTimerClass@@@@A,Matched initializer _$E279 in src/scenario.cpp initializes it; 3 references in 1 matched function agree
 0x00B77F54,g_WDTUnusedPointer1,?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A,TibSun worlddom.cpp g_WDTUnusedPointer1. Initializer 0x007B0090 and exit callback 0x007B00B0 and accessors 0x007B0310 and 0x007B0320 use the same owning pointer.
