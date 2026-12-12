@@ -32,6 +32,7 @@ class WonlineLayoutTests(unittest.TestCase):
                 for va, name in [(0x1020, "_donor"), (0x1030, "_after"), (0x007AEEC0, "?growVector@?$ArrayList@I@@AAEDXZ")]]
         with patch.multiple(wol, AUDITED={sha256(code).hexdigest(): digest}, RUNS=((0x1020, 0x1030),)):
             result = CoffObject(wol.restore(bytes(raw), rows, lambda va, _: donor if va == 0x1020 else grow))
+        self.assertFalse(any(s.flags & 0x800 for s in result.sections))
         moved = result.sections[0]
         self.assertEqual(moved.data, code[:16] + donor + code[16:])
         fix, = moved.relocs
