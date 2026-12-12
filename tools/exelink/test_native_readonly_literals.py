@@ -104,7 +104,7 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
             self.assertEqual(stage([cell, other]).data, Object(raw).data)
             self.assertEqual(stage([cell], private_reference=True).data, Object(raw).data)
             result = stage([cell])
-            self.assertEqual(result.data[1:], [filenames, filenames[:8]])
+            self.assertEqual(result.data[1:], [filenames, b""])
             self.assertEqual((result.coff.by_index[label].section, result.coff.by_index[label].value), (2, 8))
             self.assertEqual(result.relocations[0], [(2, label, REL_DIR32)])
 

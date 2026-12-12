@@ -512,16 +512,17 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_scalar_data
     import native_shared_globals
     import native_table_order
+    import native_startup_storage
     import native_vendor_string
     import winasm_order
     from hybrid import Retail
 
+    objects = native_inheritance.stage(objects, out)
     objects = native_rtti.stage(objects, out, placement)
     objects = native_ccini_data.stage(objects, out, placement)
     objects = native_guids.stage(objects, out)
     objects = native_scalar_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
-    objects = native_inheritance.stage(objects, out)
     objects = native_astar_data.stage(objects, out)
     objects = native_network_ports.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)
@@ -539,6 +540,7 @@ def stage_retail_data(objects, objdir, out, placement):
         objects = native_guids.stage_browser(objects, out, read_retail)
         objects = native_shared_globals.stage(objects, out, rows, read_retail)
         objects = native_vendor_string.stage(objects, out, rows, read_retail)
+        objects = native_startup_storage.stage(objects, out, rows, read_retail)
     import native_wol_data
     objects = native_wol_data.stage(objects, out, placement, project_rows())
     return objects

@@ -15,25 +15,36 @@ from native_comdats import code_signature, reorder
 # ordered in one compiler profile and need no staging there.
 # Contribution start, payload end, next contribution, and its alignment.
 READONLY_RUNS = {
-    "audbag.obj": (0x007FA4B0, 0x007FA5A4, 0x007FA5A8, 8),
     "_astar2.obj": (0x007FA5F0, 0x007FA71C, 0x007FA720, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
+    "audbag.obj": (0x007FA4B0, 0x007FA5A4, 0x007FA5A8, 8),
     "base.obj": (0x007FBD60, 0x007FBED4, 0x007FBED8, 8),
     "brain.obj": (0x007FC108, 0x007FC244, 0x007FC248, 8),
+    "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "cpoint.obj": (0x007FF6A8, 0x007FF90C, 0x007FF910, 8),
     "display.obj": (0x007FFCCC, 0x007FFD4C, 0x007FFD4C, 4),
+    "dropship.obj": (0x008000C0, 0x00800224, 0x00800228, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
-    "house.obj": (0x00802B74, 0x00802C04, 0x00802C04, 4),
+    "foot.obj": (0x00800818, 0x00800A8C, 0x00800A90, 8),
+    "house.obj": (0x00802808, 0x00802EB4, 0x00802EB8, 8),
+    "houstype.obj": (0x00802EB8, 0x00803224, 0x00803228, 8),
     "infatype.obj": (0x008033D0, 0x00803574, 0x00803578, 8),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
+    "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
+    "map.obj": (0x008054A0, 0x0080586C, 0x00805870, 8),
+    "mapgen.obj": (0x00805870, 0x00805BBC, 0x00805BC0, 8),
+    "mpcoop.obj": (0x00806108, 0x0080631C, 0x00806320, 8),
     "multiplayer.obj": (0x00807080, 0x0080725C, 0x0080725C, 4),
     "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
+    "radar.obj": (0x00808340, 0x0080846C, 0x00808470, 8),
     "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
+    "session.obj": (0x00809078, 0x00809384, 0x00809388, 8),
     "slavemanager.obj": (0x008095D0, 0x008097AC, 0x008097B0, 8),
     "spawnmanager.obj": (0x008099B8, 0x00809B94, 0x00809B98, 8),
     "swizzle.obj": (0x0080B6E0, 0x0080B7DC, 0x0080B7E0, 8),
+    "techtype.obj": (0x0080C070, 0x0080C15C, 0x0080C160, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
     "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
@@ -51,12 +62,15 @@ RUNS = {
     "animfile.obj": (0x00818300, 0x0081832F),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
+    "fog.obj": (0x00822438, 0x008224DB),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
     "infatype.obj": (0x008257F8, 0x008258AC),
     "init.obj": (0x00826978, 0x00826F83),
+    "isotype.obj": (0x008290C8, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "map.obj": (0x0082AA88, 0x0082ACA7),
+    "mapgen.obj": (0x0082BFB0, 0x0082C009),
     "mpcoop.obj": (0x0082DF68, 0x0082DFD9),
     "mschoice.obj": (0x00830380, 0x008304A4),
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
@@ -103,9 +117,15 @@ COMPILED_ENDS = {
     "brain.obj": (0x00818C99,),
     "building.obj": (0x00818D7E,),
     "convert.obj": (0x0081F040,),
+    "fog.obj": (0x008224E0,),
+    "house.obj": (0x00824717,),
     "infatype.obj": (0x008258B0,),
-    "multiplayer.obj": (0x00830BCC, 0x00830BD0),
+    "isotype.obj": (0x00829135,),
+    "mapgen.obj": (0x0082C010,),
+    "multiplayer.obj": (0x00830BCC, 0x00830BCD, 0x00830BCE, 0x00830BD0),
     "netshare.obj": (0x00831A2D,),
+    "rules.obj": (0x0083A0BF,),
+    "session.obj": (0x0083F604,),
 }
 
 
@@ -230,9 +250,9 @@ def readonly_symbols(obj):
             and obj.sections[s.section - 1].name == ".rdata$r"}
 
 
-def readonly_order(raw, obj, placement, earlier, read_retail, owner):
+def readonly_order(raw, obj, placement, earlier, read_retail, owner, span=None):
     """Verify one complete RTTI run and the identity of every pointer."""
-    start, end, following, following_alignment = READONLY_RUNS[owner]
+    start, end, following, following_alignment = span or READONLY_RUNS[owner]
     # The pinned placement uses AnimType's copy of the file classes. In link
     # order AudBag supplies their first definitions.
     placement_owner = "animtype.obj" if owner == "audbag.obj" else owner
@@ -315,6 +335,9 @@ def stage(objects, out, placement=None):
             found = descriptors(raw, obj)
             if i <= last_readonly and path.name in READONLY_RUNS:
                 group = readonly_order(raw, obj, placement, readonly_earlier, retail.fill, path.name)
+                if not group and path.name == "house.obj":
+                    group = readonly_order(raw, obj, placement, readonly_earlier, retail.fill,
+                                           path.name, (0x00802B74, 0x00802C04, 0x00802C04, 4))
                 if group:
                     changed = reorder(raw, obj, [group])
                     if changed != raw:
@@ -335,8 +358,15 @@ def stage(objects, out, placement=None):
                 group = verified_order(raw, obj, found, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
-                if group:
-                    changed = reorder(raw, obj, [group])
+                groups = [group] if group else []
+                if path.name == "mpcoop.obj":
+                    # The strings between the two runs are separate contributions.
+                    prefix = verified_order(raw, obj, found, earlier, 0x0082DB18, 0x0082DC15,
+                                            retail.fill, compiled_ends=(0x0082DC12,))
+                    if prefix:
+                        groups.append(prefix)
+                if groups:
+                    changed = reorder(raw, obj, groups)
                     if changed != raw:
                         path = out / "ordered-rtti" / path.name
                         path.parent.mkdir(parents=True, exist_ok=True)

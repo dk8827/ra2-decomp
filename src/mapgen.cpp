@@ -3490,6 +3490,9 @@ int DAT_0082B094[5] = {100, 100, 100, 100, 50};
 int DAT_0082B0A8[5] = {75, 0, 50, 0, 0};
 int DAT_0082B0BC[5] = {100, 25, 100, 100, 100};
 int DAT_0082B0D0[5] = {100, 100, 100, 100, 20};
+// Both releases retain a five-entry table between the Accessibility and Cities
+// bounds. No use survives. The Hills upper bound is the separate table at 0x0082B120.
+static int DAT_0082B0E4[5] = {100, 100, 100, 100, 100};
 int DAT_0082B0F8[5] = {50, 100, 100, 100, 0};
 int DAT_0082B10C[5] = {20, 20, 20, 20, 20};
 int DAT_0082B120[5] = {100, 100, 100, 100, 100};
@@ -7741,6 +7744,10 @@ void MapGeneratorClass::Generate_Urban_Buildings(const DynamicVectorClass<Cell> 
 // FUNCTION: GAMEMD 0x005A6920
 void MapGeneratorClass::Generate_Urban_Units(const DynamicVectorClass<Cell> & cells)
 {
+	// The per-biome limits survive after the urban unit names in both releases.
+	// This version picks a fixed range instead.
+	static int _max_counts[5] = {4, 6, 6, 3, 0};
+
 	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
 	int count = Pick_Random_UInt(1, 5);
 

@@ -322,7 +322,9 @@ def place_cell_shroud(obj, paths, cell, private, shared, function, starts, read_
                        for r in section.relocs)):
             return
     struct.pack_into("<h", obj.records[shroud.index], 12, host.number)
-    for section, data in ((host, donor.data), (donor, host.data)):
+    # Both fog operands now use the shared definition. Keep the adjacent
+    # shroud literal with it and retire the unused private copy.
+    for section, data in ((host, donor.data), (donor, b"")):
         obj.data[section.number - 1] = data
         struct.pack_into("<I", obj.records[obj.section_definition(section).index + 1], 0, len(data))
 

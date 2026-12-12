@@ -158,6 +158,24 @@ class NativeBSSTests(unittest.TestCase):
         entries[2] = (0x00B0FA50, 8, "_slope")
         self.assertEqual(native_bss_groups.order_groups(original, entries, run), original)
 
+    def test_early_timer_in_the_larger_wol_layout(self):
+        fixed = native_bss_groups.wol_groups(18604, early=True)
+        groups = []
+        for offset, entries in fixed.items():
+            group = []
+            for va, width in entries:
+                group.append((va, SimpleNamespace(value=offset), width))
+                offset += width
+            groups.append(group)
+        # The same timer and message occupy 1848 and 1864 in the other
+        # 18,604-byte layout. Leave the guard and OLE groups in place.
+        for address, width in enumerate((688, 8, 11624, 4032), 1):
+            groups.append([(address, SimpleNamespace(value=0), width)])
+        ordered = native_bss_groups.fit_groups(groups, fixed, 1160, 17688)
+        self.assertEqual(ordered, [groups[i] for i in (4, 0, 5, 1, 6, 2, 3, 7)])
+        self.assertFalse(native_bss_groups.fit_groups(groups, native_bss_groups.wol_groups(18604),
+                                                      1160, 17688))
+
     def test_wol_keeps_detached_groups_and_unbound_initializer(self):
         for size in (18604, 18596):
             fixed = native_bss_groups.wol_groups(size)

@@ -153,15 +153,17 @@ OWNER_FIXED = {
 }
 
 
-# In the two compiled WOL layouts the timer and its guard occupy independent
+# In the compiled WOL layouts the timer and its guard occupy independent
 # groups. Keep both, the detached kick message and the group ending with the
 # unbound OLE initializer at their compiled offsets. Only regular WOL globals
 # can fill the intervals between these groups.
 WOL_OLE = "?g_OLEInitializer@@3VOLEInitializer@@A"
 
 
-def wol_groups(size):
+def wol_groups(size, early=False):
     timer, guard = {18604: (1848, 13632), 18596: (1552, 13624)}[size]
+    if early:
+        timer = 1552
     return {
         timer: ((0x00B78608, 8),),
         timer + 16: ((0x00B778F4, 4), (0x00B785C0, 64), (0x00B73684, 76)),
@@ -184,6 +186,10 @@ def fit_groups(groups, fixed, start, end):
             pending.append(group)
     if retained.keys() != fixed.keys():
         return []
+    # Normalize the early timer in the larger WOL contribution.
+    if sorted(retained) == [1552, 1568, 13632, 13640]:
+        retained[1848] = retained.pop(1552)
+        retained[1864] = retained.pop(1568)
     pending.sort(key=lambda group: min(va for va, _, _ in group))
     result = []
     cursor = start
@@ -221,7 +227,12 @@ def order_groups(raw, entries, run):
         if size not in (18604, 18596):
             return raw
         end = size - 916
-        fixed = wol_groups(size)
+        entries = list(entries)
+        timers = {name for va, width, name in entries if (va, width) == (0x00B78608, 8)}
+        early = size == 18604 and any(
+            s.section == section.number and s.value == 1552 and normal_name(s.name) in timers
+            for s in obj.symbols)
+        fixed = wol_groups(size, early)
     if run == RUNS["ownrdraw.obj"] and len(section.data) == 12218:
         start, end, first, *last = OWNER_RUN
         fixed = OWNER_FIXED
