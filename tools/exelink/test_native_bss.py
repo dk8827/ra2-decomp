@@ -11,7 +11,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import block_entries, order_data_only, order_surface_storage, reorder, stage
+import native_bss_groups
+from native_bss import (PLAYER_NEXT, PLAYER_STORAGE, PLAYER_WINDOW, RULES_WINDOWS, block_entries,
+                        globals_neighbors, order_data_only, order_rules_windows, order_surface_storage,
+                        reorder, reorder_player_storage, stage)
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -39,6 +42,113 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_adjacent_globals_keep_their_storage_and_relocations(self):
+        raw = bytearray(fixture(first_size=8))
+        symbol_table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 20 + 16, 16)
+        section_symbol = next(index for index, name, *_ in read_symbols(raw) if name == ".bss")
+        struct.pack_into("<I", raw, symbol_table + 18 * (section_symbol + 1), 16)
+        raw = bytes(raw)
+        entries = [(0x900008, 8, "_first"), (0x900000, 8, "_second")]
+        with patch("native_bss.GLOBALS_NEIGHBORS", ((0x900000, 8, "left"),)):
+            placed = globals_neighbors(raw, entries)
+            self.assertNotEqual(placed, raw)
+            self.assertEqual(CoffObject(placed).sections, CoffObject(raw).sections)
+            self.assertEqual({s.name: s.value for s in CoffObject(placed).symbols if s.name in BINDINGS},
+                             {"_second": 0, "_first": 8})
+            self.assertEqual(globals_neighbors(placed, entries), placed)
+            self.assertEqual(globals_neighbors(raw, entries[:1]), raw)
+            self.assertEqual(globals_neighbors(raw, [entries[0], (0x900000, 4, "_second")]), raw)
+
+    def test_places_eight_byte_global_after_vector(self):
+        raw = bytearray(fixture(first_size=8))
+        table, = struct.unpack_from("<I", raw, 8)
+        section = next(index for index, name, *_ in read_symbols(raw) if name == ".bss")
+        struct.pack_into("<I", raw, 20 + 16, 32)
+        struct.pack_into("<I", raw, table + 18 * (section + 1), 32)
+        raw = bytes(raw)
+        entries = [(0x900018, 8, "_first"), (0x900000, 24, "_second")]
+        with patch("native_bss.GLOBALS_NEIGHBORS", ((0x900000, 24, "right"),)):
+            placed = globals_neighbors(raw, entries)
+            self.assertEqual({s.name: s.value for s in CoffObject(placed).symbols if s.name in BINDINGS},
+                             {"_second": 0, "_first": 24})
+            self.assertEqual(globals_neighbors(placed, entries), placed)
+            self.assertEqual(globals_neighbors(raw, [(0x900018, 4, "_first"), entries[1]]), raw)
+
+    def test_player_window_preserves_neighbour_and_relocation_indices(self):
+        names = [*PLAYER_STORAGE, PLAYER_NEXT]
+        writer = ObjectWriter()
+        writer.sections.extend((
+            (".bss", 0xC0400080, bytes(64), names, False),
+            (".text", 0x60500020, bytes(4), ["_use"], False, [(0, names[0], REL_DIR32)]),
+        ))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        offsets = {name: offset + 8 for name, (_, _, offset) in PLAYER_STORAGE.items()}
+        offsets[PLAYER_NEXT] = 40
+        indices = {}
+        for i, name, _, _, _, _ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IHH", raw, table + 18 * i + 8, offsets[name], 1, 0)
+                indices[name] = i
+        begin, end = PLAYER_WINDOW
+        rows = [(address, width, name, "globals.obj") for name, (address, width, _) in PLAYER_STORAGE.items()]
+        rows.append((end, 24, PLAYER_NEXT, "globals.obj"))
+        before = bytes(raw)
+        updated = reorder_player_storage(before, rows)
+        after = CoffObject(updated)
+        self.assertNotEqual(before, updated)
+        self.assertEqual(after.sections, CoffObject(before).sections)
+        self.assertEqual({s.name: (s.index, s.value) for s in after.symbols if s.name in offsets},
+                         {**{n: (indices[n], a - begin + 8) for n, (a, _, _) in PLAYER_STORAGE.items()},
+                          PLAYER_NEXT: (indices[PLAYER_NEXT], 40)})
+        self.assertEqual(reorder_player_storage(before, rows[:-1]), before)
+        self.assertEqual(reorder_player_storage(before, [*rows, (begin, 1, "_collision", "other.obj")]), before)
+        struct.pack_into("<I", raw, table + 18 * indices[names[0]] + 8, 31)
+        self.assertEqual(reorder_player_storage(bytes(raw), rows), bytes(raw))
+
+
+    def test_orders_aligned_groups_and_keeps_their_internal_offsets(self):
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(24), ["_a", "_b", "_c", "_d"], False))
+        writer.sections.append((".text", 0x60500020, bytes(4), ["_caller"], False, [(0, "_b", REL_DIR32)]))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        offsets = {"_a": 0, "_b": 4, "_c": 8, "_d": 16}
+        for index, name, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<I", raw, table + 18 * index + 8, offsets[name])
+                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
+        raw = bytes(raw)
+        entries = [(0x900010, 4, "_a"), (0x900014, 4, "_b"), (0x900000, 8, "_c"), (0x900020, 8, "_d")]
+        run = (0, 16, 0x900010, 0x900000)
+        result = CoffObject(native_bss_groups.order_groups(raw, entries, run))
+        self.assertEqual({s.name: s.value for s in result.symbols if s.name in offsets},
+                         {"_a": 8, "_b": 12, "_c": 0, "_d": 16})
+        self.assertEqual(CoffObject(raw).sections, result.sections)
+        self.assertEqual(native_bss_groups.order_groups(raw, entries[1:], run), raw)
+        self.assertEqual(native_bss_groups.order_groups(raw, entries, (0, 12, 0x900010, 0x900000)), raw)
+        self.assertEqual(native_bss_groups.order_groups(raw, entries, (0, 16, 0x900010, 0x900008)), raw)
+        self.assertEqual(native_bss_groups.order_groups(raw, [(0x900010, 8, "_a"), *entries[1:]], run), raw)
+
+    def test_group_stage_skips_duplicate_owners_and_already_restored_blocks(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / "example.obj"
+            restored = root / "retail-bss" / obj.name
+            bindings = {obj.name: []}
+            with patch.dict(native_bss_groups.RUNS, {obj.name: (0, 8, 1, 2)}):
+                two = [obj, root / "second" / obj.name]
+                self.assertEqual(native_bss_groups.stage(two, root, bindings), two)
+                self.assertEqual(native_bss_groups.stage([restored], root, bindings), [restored])
+                obj.write_bytes(b"input")
+                with patch.object(native_bss_groups, "order_groups", return_value=b"output"):
+                    placed, = native_bss_groups.stage([obj], root, bindings)
+                    self.assertEqual(placed.read_bytes(), b"output")
+                    self.assertEqual(obj.read_bytes(), b"input")
+
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
         raw = reorder(original, BINDINGS)
@@ -49,6 +159,40 @@ class NativeBSSTests(unittest.TestCase):
         first, second = (next(s for s in before.symbols if s.name == k) for k in BINDINGS)
         self.assertEqual(definitions[first.name], (first.index, first.section, 4))
         self.assertEqual(definitions[second.name], (second.index, second.section, 0))
+
+    def test_rules_windows_use_retail_order_and_preserve_surrounding_slots(self):
+        slots = [("_prefix", 0, 144), ("_middle", 264, 176)]
+        for start, members in RULES_WINDOWS:
+            for name, width in members:
+                slots.append((name, start, width))
+                start += width
+
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(560),
+                                [name for name, _, _ in slots], False))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        offsets = {name: offset for name, offset, _ in slots}
+        for index, name, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IHH", raw, table + 18 * index + 8, offsets[name], 1, 0)
+        original = bytes(raw)
+        bindings = {name: (0x900000 + offset, width) for name, offset, width in slots}
+        # Move an eight-byte value ahead of AIINI, and put the slope before RA2MDINI.
+        bindings["_LEPTONS_PER_PIXEL"] = (0x901000, 8)
+        bindings["_CELL_SLOPE_ANGLE"] = (0x9001B0, 8)
+        bindings["?RA2MDINI@@3VCCINIClass@@A"] = (0x9001B8, 88)
+        updated = order_rules_windows(original, bindings)
+        result = CoffObject(updated)
+        positions = {sym.name: sym.value for sym in result.symbols}
+        self.assertEqual(result.sections, CoffObject(original).sections)
+        self.assertEqual([positions[n] for n in ("_prefix", "_middle", "_LEPTONS_PER_PIXEL",
+                                                 "_CELL_SLOPE_ANGLE", "?RA2MDINI@@3VCCINIClass@@A")],
+                         [0, 264, 256, 440, 448])
+        self.assertEqual(order_rules_windows(updated, bindings), updated)
+        self.assertEqual(order_rules_windows(original, {**bindings, "_COORD_NONE": (0x900098, 12)}),
+                         original)
 
     def test_leaves_an_uninitialised_comdat_unchanged(self):
         original = fixture(extra_comdat=True)
