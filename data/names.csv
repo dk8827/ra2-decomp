@@ -55,6 +55,42 @@ address,name,symbol,evidence
 0x00B4317C,VPLRemapEnd,?VPLRemapEnd@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BAC points here.
 0x00B73554,UnusedWindow,?UnusedWindow@@3PAUHWND__@@A,winstub.cpp defines this global. The matched display.cpp operand at 0x004AE6B1 points here. Both references agree.
 0x00B78160,AllowNegativeY,?AllowNegativeY@@3_NA,wwmous.cpp defines this global. The matched wwmous.cpp operand at 0x007B9DC0 points here.
+0x00828924,IsometricTileTypeClass::Get_Tile_Image::_tilemask,src/isotype.cpp::_?_tilemask@?1??Get_Tile_Image@IsometricTileTypeClass@@QAE_NHPAPAEHH@Z@4PAEA,The matched isotype.cpp operand at 0x0054991D resolves to this static.
+0x0082B534,RoadTileLibrary,src/mapgen.cpp::_RoadTileLibrary,The matched mapgen.cpp operand at 0x005A8FCD resolves to this static after removing the addend of -4.
+0x0089A324,CellHeights,src/astar.cpp::_CellHeights,The matched astar.cpp operand at 0x0042AAD3 resolves to this static.
+0x0089C800,BuildingClass::Draw_Radial_Indicator::white,src/building.cpp::_?white@?7??Draw_Radial_Indicator@BuildingClass@@UAEXK@Z@4VRGBClass@@A,The matched building.cpp operand at 0x004567B2 resolves to this static. All 4 operands agree on this base.
+0x0089E760,CellClass::Draw_Fog_Shape::shapes,src/cell.cpp::_?shapes@?1??Draw_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B,The matched cell.cpp operand at 0x0047F270 resolves to this static. All 3 operands agree on this base.
+0x0089E7C6,CellClass::Draw_Fog_Shape::shapes_loaded,src/cell.cpp::_?shapes_loaded@?1??Draw_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4_NA,The matched cell.cpp operand at 0x0047F251 resolves to this static. All 2 operands agree on this base.
+0x0089F95C,CreditClass::AI::_last,src/credits.cpp::_?_last@?1??AI@CreditClass@@QAEX_N@Z@4HA,The matched credits.cpp operand at 0x004A2610 resolves to this static.
+0x008A0098,FirstPaletteSet,src/ddraw.cpp::_FirstPaletteSet,The matched ddraw.cpp operand at 0x004A47F3 resolves to this static. All 2 operands agree on this base.
+0x008A0298,DisplayClass::FUN_004A8D50::_list,src/display.cpp::_?_list@?7??FUN_004A8D50@DisplayClass@@QAEXPBVCell@@@Z@4PAV3@A,The matched display.cpp operand at 0x004A8DDD resolves to this static. All 3 operands agree on this base.
+0x008A041C,DisplayClass::Set_Cursor_Shape::_list,src/display.cpp::_?_list@?7??Set_Cursor_Shape@DisplayClass@@QAEXPBVCell@@@Z@4PAV3@A,The matched display.cpp operand at 0x004A8C7D resolves to this static. All 3 operands agree on this base.
+0x008A37A0,EnlistedMemberClass::Build_INI_Entry::_buf,src/emember.cpp::_?_buf@?1??Build_INI_Entry@EnlistedMemberClass@@QBEPBDXZ@4PADA,The matched emember.cpp operand at 0x004C4FA0 resolves to this static. All 2 operands agree on this base.
+0x00A8EFE8,HouseClass::AI::random_side,src/house.cpp::_?random_side@?DP@??AI@HouseClass@@UAEXXZ@4HA,The matched house.cpp operand at 0x004F888E resolves to this static. All 2 operands agree on this base.
+0x00ABF2DD,MouseClass::Override_Mouse_Shape::startup,src/mouse.cpp::_?startup@?1??Override_Mouse_Shape@MouseClass@@UAE_NW4MouseType@@_N@Z@4_NA,The matched mouse.cpp operand at 0x005BDCB6 resolves to this static. All 2 operands agree on this base.
+0x00ABFBE8,Sounds,src/msfont.cpp::_Sounds,The matched msfont.cpp operand at 0x005D2E48 resolves to this static. All 2 operands agree on this base.
+0x00ABFCD0,Get_Modeless_Dialog_From_Name::_wname,src/msgloop.cpp::_?_wname@?1??Get_Modeless_Dialog_From_Name@@YIPAUHWND__@@PBD@Z@4PADA,The matched msgloop.cpp operand at 0x005D4F3F resolves to this static. All 2 operands agree on this base.
+0x00AC11C3,DecodePubGameopt::_last_short_game,src/netshare.cpp::_?_last_short_game@?1??DecodePubGameopt@@YI_NPAD0@Z@4_NA,The matched netshare.cpp operand at 0x005E5D94 resolves to this static. All 2 operands agree on this base.
+0x00AC11C4,DecodePubGameopt::_last_sw_allowed,src/netshare.cpp::_?_last_sw_allowed@?1??DecodePubGameopt@@YI_NPAD0@Z@4_NA,The matched netshare.cpp operand at 0x005E5DA8 resolves to this static. All 2 operands agree on this base.
+0x00AC11C5,DecodePubGameopt::_last_build_off_ally,src/netshare.cpp::_?_last_build_off_ally@?1??DecodePubGameopt@@YI_NPAD0@Z@4_NA,The matched netshare.cpp operand at 0x005E5DBB resolves to this static. All 2 operands agree on this base.
+0x00AC11C6,DecodePubGameopt::_last_mcv_redeploy,src/netshare.cpp::_?_last_mcv_redeploy@?1??DecodePubGameopt@@YI_NPAD0@Z@4_NA,The matched netshare.cpp operand at 0x005E5DD0 resolves to this static. All 2 operands agree on this base.
+0x00AC11C7,DecodePubGameopt::_last_crates,src/netshare.cpp::_?_last_crates@?1??DecodePubGameopt@@YI_NPAD0@Z@4_NA,The matched netshare.cpp operand at 0x005E5DE4 resolves to this static. All 2 operands agree on this base.
+0x00AC18A0,OwnerDraw::ComboDropWindowHandler::solid_brush,src/ownrdraw.cpp::_?solid_brush@?1??ComboDropWindowHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4PAUHBRUSH__@@A,The matched ownrdraw.cpp operand at 0x0060D566 resolves to this static.
+0x00AC1E04,OwnerDraw::EditHandler::_buffer,src/ownrdraw.cpp::_?_buffer@?FF@??EditHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4PAGA,The matched ownrdraw.cpp operand at 0x006146E7 resolves to this static. All 2 operands agree on this base.
+0x00AC4B10,CELL_CENTER_COORD,src/phoneed.cpp::_CELL_CENTER_COORD,The matched phoneed.cpp operand at 0x00630B77 resolves to this static after removing the addend of 8. All 3 operands agree on this base.
+0x00AC4D30,PowerClass::Help_Text::_str,src/power.cpp::_?_str@?1??Help_Text@PowerClass@@UAEPBDH@Z@4PAGA,The matched power.cpp operand at 0x00640486 resolves to this static. All 2 operands agree on this base.
+0x00AC4E80,MapPreviewClass::Blit_Preview::button,src/preview.cpp::_?button@?4??Blit_Preview@MapPreviewClass@@QAEXPAUHWND__@@@Z@4PAVShapeSet@@A,The matched preview.cpp operand at 0x006408B3 resolves to this static. All 3 operands agree on this base.
+0x00AC50F8,Queue_Playback::mx,src/queue.cpp::_?mx@?1??Queue_Playback@@YIXXZ@4HA,The matched queue.cpp operand at 0x006472D4 resolves to this static. All 2 operands agree on this base.
+0x00AC5200,Queue_Playback::my,src/queue.cpp::_?my@?1??Queue_Playback@@YIXXZ@4HA,The matched queue.cpp operand at 0x006472E7 resolves to this static. All 2 operands agree on this base.
+0x00B0BD90,Send_Statistics_Packet::packet_size,src/stats.cpp::_?packet_size@?1??Send_Statistics_Packet@@YIX_N@Z@4HA,The matched stats.cpp operand at 0x006C855D resolves to this static. All 3 operands agree on this base.
+0x00B0CBF8,TabClass::Draw_It::last_spot,src/tab.cpp::_?last_spot@?1??Draw_It@TabClass@@UAEX_N@Z@4VPoint2D@@A,The matched tab.cpp operand at 0x006D0A4A resolves to this static. All 6 operands agree on this base.
+0x00B72F60,WindowsVersionInfo::Version_String::version,src/winfix.cpp::_?version@?1??Version_String@WindowsVersionInfo@@QAEPADXZ@4PADA,The matched winfix.cpp operand at 0x00776F6F resolves to this static. All 6 operands agree on this base.
+0x00B73060,Make_Identifier::_buffer,src/winfix.cpp::_?_buffer@?1??Make_Identifier@@YIPBDPADH@Z@4PADA,The matched winfix.cpp operand at 0x00776D4C resolves to this static. All 4 operands agree on this base.
+0x00B7381C,Send_Chat_Action::sel_user_indexes,src/wonline.cpp::_?sel_user_indexes@?1??Send_Chat_Action@@YIHABVWideWstring@@@Z@4PAHA,The matched wonline.cpp operand at 0x0077E31E resolves to this static. All 2 operands agree on this base.
+0x00B766C0,Send_Chat_Message::sel_user_indexes,src/wonline.cpp::_?sel_user_indexes@?1??Send_Chat_Message@@YIHABVWideWstring@@@Z@4PAHA,The matched wonline.cpp operand at 0x0077E1EE resolves to this static. All 2 operands agree on this base.
+0x00B76C24,Encode_Game_Options::player_options,src/wonline.cpp::_?player_options@?1??Encode_Game_Options@@YIXPAD@Z@4PADA,The matched wonline.cpp operand at 0x0077E55B resolves to this static. All 9 operands agree on this base.
+0x00B78608,CChatEventSink::OnPublicGameOptions::timer,src/wonline.cpp::_?timer@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@4V?$BasicTimerClass@VSystemTimerClass@@@@A,The matched wonline.cpp operand at 0x007A7EB2 resolves to this static after removing the addend of 4. All 8 operands agree on this base.
+0x00B78620,CChatEventSink::OnUserList::keys,src/wonline.cpp::_?keys@?4??OnUserList@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@@Z@4PADA,The matched wonline.cpp operand at 0x007A712F resolves to this static. All 9 operands agree on this base.
 0x0089E9F0,StoppingCoordAbs,?StoppingCoordAbs@@3QBVCoord@@B,Initializer 0x0048E480 writes all five infantry stopping coordinates. InfantryClass::Read_INI indexes the same array at +0x1B2 and +0x1B9.
 0x00B05584,StillUpdating,?StillUpdating@@3_NA,Animate_Score_Objs at 0x00690360 clears this byte and ScorePrintClass::Update at 0x00690D60 sets it
 0x00A9FFC8,BlastSurfaces,?BlastSurfaces@@3PAPAVBSurface@@A,Existing matched IonBlastClass::Clear_All at 0x0053D550 deletes and clears the 80 BSurface pointers at this base; relocations at +0x2 and +0x1D.
@@ -1600,6 +1636,7 @@ address,name,symbol,evidence
 0x00B7883C,??A?$IndexClass@HPBVCommandClass@@@@QBEABQBVCommandClass@@ABH@Z::x,?x@?4???A?$IndexClass@HPBVCommandClass@@@@QBEABQBVCommandClass@@ABH@Z@4PBV2@B,4 references across 3 translation units agree on this base
 0x00A8B1F8,NewMaxAheadFrame1,?NewMaxAheadFrame1@@3HA,4 references across 3 translation units agree on this base
 0x00A8B1DC,NewMaxAheadFrame2,?NewMaxAheadFrame2@@3HA,4 references across 3 translation units agree on this base
+0x00822CF0,UnknownGlobalBool,?UnknownGlobalBool@@3_NA,TibSun globals.cpp initializes this flag before DrawShapeShadows. A unique run from AuthenticAMD through BuildLevel contains the three true bytes at YR 0x00822CF0 and RA2 1.006 0x007D88D4.
 0x00822CF1,DrawShapeShadows,?DrawShapeShadows@@3_NA,4 references across 3 translation units agree on this base
 0x00822CF2,MoveFeedback,?MoveFeedback@@3_NA,4 references across 2 translation units agree on this base
 0x00A83ED0,MirrorList,?MirrorList@@3V?$QueueClass@VEventClass@@$0BAA@@@A,Matched initializer _$E375 in src/globals.cpp initializes it; 4 references in 1 matched function agree
@@ -2011,7 +2048,7 @@ address,name,symbol,evidence
 0x0089C4F8,CELL_LEPTON_DIAG,src/blight.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/blight.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C550,LEVEL_LEPTON_H,src/blight.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/blight.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C4E0,RECT_NONE,src/blight.cpp::_RECT_NONE,Matched initializer _$E41 in src/blight.cpp initializes it; 4 references in 1 matched function agree
-0x0089C558,RECT_NONE,src/blowfish.cpp::_RECT_NONE,Matched initializer _$E2 in src/blowfish.cpp initializes it; src/blowfish.cpp .bss places all 2 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
+0x0089C558,RECT_NONE,src/blit.cpp::_RECT_NONE,Matched initializer _$E2 in src/blit.cpp initializes it; src/blit.cpp .bss places all 2 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
 0x0089C6A0,CELL_LEPTON_DIAG,src/bomb.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/bomb.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C6F8,LEVEL_LEPTON_H,src/bomb.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/bomb.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C688,RECT_NONE,src/bomb.cpp::_RECT_NONE,Matched initializer _$E41 in src/bomb.cpp initializes it; 4 references in 1 matched function agree
@@ -3530,6 +3567,9 @@ address,name,symbol,evidence
 0x007E1758,ONE_RAD,src/wpaudio/audio.cpp::_ONE_RAD,Its 8 initial bytes in src/wpaudio/audio.cpp equal the exe's here; src/wpaudio/audio.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0087E560,COORD_NONE,src/wpaudio/audio.cpp::_COORD_NONE,Matched initializer _$E35 in src/wpaudio/audio.cpp initializes it; 3 references in 1 matched function agree
 0x0087E688,CELL_CENTER_COORD,src/wpaudio/audio.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/wpaudio/audio.cpp initializes it; 3 references in 1 matched function agree
+0x0087E830,lastTime,src/wpaudio/audtimer.cpp::_lastTime,Both VC6 profiles place this 8-byte TimeStamp at offset 8 in audtimer.obj .bss between timerMilliSecScale at 0x0087E828 and timerFunc at 0x0087E848. The calls counter at offset 36 agrees.
+0x0087E838,interval,src/wpaudio/audtimer.cpp::_interval,Both VC6 profiles place this 8-byte TimeStamp at offset 16 in audtimer.obj .bss between timerMilliSecScale at 0x0087E828 and timerFunc at 0x0087E848. The calls counter at offset 36 agrees.
+0x0087E840,timeOut,src/wpaudio/audtimer.cpp::_timeOut,Both VC6 profiles place this 8-byte TimeStamp at offset 24 in audtimer.obj .bss between timerMilliSecScale at 0x0087E828 and timerFunc at 0x0087E848. The calls counter at offset 36 agrees.
 0x0087E848,timerFunc,src/wpaudio/audtimer.cpp::_timerFunc,Src/wpaudio/audtimer.cpp .bss places all 3 referenced symbols at one offset from the exe's; 3 references in 2 matched functions agree
 0x007F7940,ONE_RAD,src/wspipx.cpp::_ONE_RAD,Its 8 initial bytes in src/wspipx.cpp equal the exe's here; src/wspipx.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00B77FD8,COORD_NONE,src/wspipx.cpp::_COORD_NONE,Matched initializer _$E35 in src/wspipx.cpp initializes it; 3 references in 1 matched function agree
@@ -4817,7 +4857,7 @@ address,name,symbol,evidence
 0x0089C508,CELL_SLOPE_ANGLE,src/blight.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089C520,CELL_DIAG_SLOPE_ANGLE,src/blight.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089C544,BRIDGE_LEPTON_HEIGHT,src/blight.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089C568,RLE_Blit::_temp_buf,src/blowfish.cpp::_?_temp_buf@?1??RLE_Blit@@YI_NAAVSurface@@ABV?$TRect@H@@1ABV2@11ABVRLEBlitter@@HW4ZGradientType@@HHPAV2@VPoint2D@@G@Z@4PADA,Src/blowfish.cpp .bss places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x0089C568,RLE_Blit::_temp_buf,src/blit.cpp::_?_temp_buf@?1??RLE_Blit@@YI_NAAVSurface@@ABV?$TRect@H@@1ABV2@11ABVRLEBlitter@@HW4ZGradientType@@HHPAV2@VPoint2D@@G@Z@4PADA,Src/blit.cpp .bss places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00817BC0,_GUID_00000000_0000_0000_c000_000000000046,src/blowfish.cpp::__GUID_00000000_0000_0000_c000_000000000046,Its 16 initial bytes in src/blowfish.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007E3CD0,ISO_TILE_SIZE,src/bomb.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/bomb.cpp equal the exe's here; src/bomb.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x0089C6D8,PIXELS_PER_LEPTON,src/bomb.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/bomb.cpp initializes it; 1 reference in 1 matched function agrees
@@ -5064,9 +5104,9 @@ address,name,symbol,evidence
 0x008B3A94,_SymLoadModule,src/facing.cpp::__SymLoadModule,Dump_Exception_Info resolves SymLoadModule from ImagehelpFunctionNames[3]. Its GetProcAddress loop at 0x004C8631 advances the name and destination pointers together from 0x00820E64 and 0x008B3A88.
 0x008B3A98,_SymSetOptions,src/facing.cpp::__SymSetOptions,Dump_Exception_Info resolves SymSetOptions from ImagehelpFunctionNames[4]. Its GetProcAddress loop at 0x004C8631 advances the name and destination pointers together from 0x00820E64 and 0x008B3A88.
 0x008B3A9C,_SymUnloadModule,src/facing.cpp::__SymUnloadModule,Dump_Exception_Info resolves SymUnloadModule from ImagehelpFunctionNames[5]. Its GetProcAddress loop at 0x004C8631 advances the name and destination pointers together from 0x00820E64 and 0x008B3A88.
-0x008B3AA0,_StackWalk,src/facing.cpp:__StackWalk,Dump_Exception_Info resolves StackWalk from ImagehelpFunctionNames[6]. The GetProcAddress loop at 0x004C8631 advances the name and destination pointers together.
-0x008B3AA4,_SymFunctionTableAccess,src/facing.cpp:__SymFunctionTableAccess,Dump_Exception_Info resolves SymFunctionTableAccess from ImagehelpFunctionNames[7]. The GetProcAddress loop at 0x004C8631 advances the name and destination pointers together.
-0x008B3AA8,_SymGetModuleBase,src/facing.cpp:__SymGetModuleBase,Dump_Exception_Info resolves SymGetModuleBaseType from ImagehelpFunctionNames[8]. The GetProcAddress loop at 0x004C8631 advances the name and destination pointers together.
+0x008B3AA0,_StackWalk,src/facing.cpp::__StackWalk,Dump_Exception_Info resolves StackWalk from ImagehelpFunctionNames[6]. The GetProcAddress loop at 0x004C8631 advances the name and destination pointers together.
+0x008B3AA4,_SymFunctionTableAccess,src/facing.cpp::__SymFunctionTableAccess,Dump_Exception_Info resolves SymFunctionTableAccess from ImagehelpFunctionNames[7]. The GetProcAddress loop at 0x004C8631 advances the name and destination pointers together.
+0x008B3AA8,_SymGetModuleBase,src/facing.cpp::__SymGetModuleBase,Dump_Exception_Info resolves SymGetModuleBaseType from ImagehelpFunctionNames[8]. The GetProcAddress loop at 0x004C8631 advances the name and destination pointers together.
 0x00820E8C,Dump_Exception_Info::_code_txt,src/facing.cpp::_?_code_txt@?1??Dump_Exception_Info@@YIXPAU_EXCEPTION_POINTERS@@@Z@4PAPBDA,In src/facing.cpp its; src/facing.cpp .data places all 4 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x007E8890,ISO_TILE_SIZE,src/factory.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/factory.cpp equal the exe's here; src/factory.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008B3B08,PIXELS_PER_LEPTON,src/factory.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/factory.cpp initializes it; 1 reference in 1 matched function agrees
@@ -6868,3 +6908,9 @@ address,name,symbol,evidence
 0x0084A1D8,g_BuddyColumns[5],?DAT_0084A1D8@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the ping cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 5 at 0x007FD31C.
 0x00B765F0,g_BuddyNameWidth,?DAT_00B765F0@@3HA,The initializer stores g_BuddyColumns[1] - g_BuddyColumns[0] - 4 through operand 0x0077CE21. Buddy_Dialog_Proc reads the width at operand 0x0079E64A. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyNameWidth for this column.
 0x00B73E3C,g_BuddyStatusWidth,?DAT_00B73E3C@@3HA,The initializer stores g_BuddyColumns[5] - g_BuddyColumns[4] - 4 through operand 0x0077CE41. Buddy_Dialog_Proc reads the width at operand 0x0079E699. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyStatusWidth for this column.
+0x0081DA8C,Powerups::Weights,?Weights@Powerups@@3PAHA,RulesClass::Powerups stores the parsed weight through 0x00673F08. CellClass::Goodie_Check uses the weights at 0x00481AD6 and 0x00481B02.
+0x0081DAD8,Powerups::Anims,?Anims@Powerups@@3PAW4AnimType@@A,RulesClass::Powerups sets the animation through 0x00673F32. CellClass::Goodie_Check tests it at 0x004832FC and reads it at 0x00483374.
+0x0089EC28,Powerups::Arguments,?Arguments@Powerups@@3PANA,RulesClass::Powerups accesses the double arguments at 0x00673EA8. The save and load operands at 0x0067F96A and 0x0067FCC3 agree on the base of the 19 entries.
+0x0089ECC0,Powerups::Naval,?Naval@Powerups@@3PA_NA,The water check at 0x00481D5D and the stores at 0x00673F66 and 0x00673F81 agree with the 19 flags immediately after Powerups::Arguments.
+0x00A8F900,GameStatisticsPacketSent,?DAT_00A8F900@@3EA,The internet game reset at 0x0048CE3C and the statistics send at 0x006C87A5 match the flag in TibSun conquer.cpp and stats.cpp. Main_Loop_End checks it through 0x0055D102.
+0x00B0BDB8,PacketLater,?DAT_00B0BDB8@@3HA,TibSun conquer.cpp clears PacketLater between GameStatisticsPacketSent and ConnectionLost. The corresponding word at 0x0048CE42 follows GameTimerInUse in the stats.cpp data.

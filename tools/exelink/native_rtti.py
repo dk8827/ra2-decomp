@@ -6,7 +6,7 @@ import struct
 
 import paths
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32, read_symbols, section_alignment
+from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, read_symbols, section_alignment
 from hybrid import Retail
 from native_comdats import code_signature, reorder
 
@@ -22,11 +22,12 @@ READONLY_RUNS = {
     "audbag.obj": (0x007FA4B0, 0x007FA5A4, 0x007FA5A8, 8),
     "base.obj": (0x007FBD60, 0x007FBED4, 0x007FBED8, 8),
     "brain.obj": (0x007FC108, 0x007FC244, 0x007FC248, 8),
+    "building.obj": (0x007FC248, 0x007FC374, 0x007FC374, 4),
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
     "cpoint.obj": (0x007FF6A8, 0x007FF90C, 0x007FF910, 8),
-    "display.obj": (0x007FFCCC, 0x007FFD4C, 0x007FFD4C, 4),
+    "display.obj": (0x007FFCCC, 0x007FFDCC, 0x007FFDD0, 8),
     "dropship.obj": (0x008000C0, 0x00800224, 0x00800228, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
     "foot.obj": (0x00800818, 0x00800A8C, 0x00800A90, 8),
@@ -75,6 +76,7 @@ RUNS = {
     "abuffer.obj": (0x00817860, 0x008178A7),
     "animfile.obj": (0x00818300, 0x0081832F),
     "convert.obj": (0x0081DC30, 0x0081F039),
+    "coopcamp.obj": (0x0081F240, 0x0081F309),
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
     "fog.obj": (0x00822438, 0x008224DB),
     "house.obj": (0x00824418, 0x00824714),
@@ -100,6 +102,7 @@ RUNS = {
     "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
     "wdtnet.obj": (0x00848BF8, 0x00848CA7),
+    "wdtsel.obj": (0x00848F78, 0x00849056),
     "xsurface.obj": (0x0084E6B8, 0x0084E734),
 }
 
@@ -127,7 +130,10 @@ STRING_BOUNDARIES = {
 # These complete descriptor runs end at different offsets before ordering
 # because the two profiles can emit a different last descriptor.
 COMPILED_ENDS = {
+    # The reversed cursor descriptors put TargetZoom four bytes early.
+    "wdtsel.obj": (0x00849054,),
     "astar.obj": (0x008188AE,),
+    "coopcamp.obj": (0x0081F30F,),
     "base.obj": (0x00818990,),
     "brain.obj": (0x00818C99,),
     "building.obj": (0x00818D7E,),
@@ -143,6 +149,35 @@ COMPILED_ENDS = {
     "rules.obj": (0x0083A0BF,),
     "session.obj": (0x0083F604,),
 }
+
+
+def coopcamp_prefix(objects, read_retail):
+    """Require the ordinary Cell, Conquer and Const data preceding the vector pairs.
+
+    Ending the RTTI run with the nested vector moves the following strings
+    four bytes earlier. This relies on the facing tables in Cell and the
+    layer names and crate tables in Const rather than Conquer and Cell.
+    """
+    expected = {
+        "cell.obj": (0x0081C900, 1136, 0),
+        "conquer.obj": (0x0081D4E0, 8, 0),
+        "const.obj": (0x0081DA28, 252, 100),
+    }
+    sources = [path for path in objects if path.name in expected]
+    if [path.name for path in sources] != list(expected):
+        return False
+    for path in sources:
+        start, size, pointers = expected[path.name]
+        sections = [s for s in CoffObject(path.read_bytes()).sections
+                    if s.name == ".data" and s.data and not s.flags & SCN_LNK_COMDAT]
+        if len(sections) != 1 or len(sections[0].data) != size:
+            return False
+        section = sections[0]
+        if sorted((r.offset, r.type) for r in section.relocs) != [(i, REL_DIR32) for i in range(0, pointers, 4)]:
+            return False
+        if section.data[pointers:] != read_retail(start + pointers, size - pointers):
+            return False
+    return True
 
 
 def descriptors(raw, obj):
@@ -395,7 +430,10 @@ def stage(objects, out, placement=None):
                 if path.name == "_astar2.obj" and i + 1 < len(objects):
                     alignment = next_descriptor_alignment(objects[i + 1], earlier)
                 tail = STRING_BOUNDARIES.get(path.name)
-                group = verified_order(raw, obj, found, earlier, *RUNS[path.name], retail.fill,
+                candidates = found
+                if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):
+                    candidates = {}
+                group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
                 groups = [group] if group else []

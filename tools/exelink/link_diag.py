@@ -515,6 +515,7 @@ def stage_retail_data(objects, objdir, out, placement):
     from hybrid import Retail
     import native_filename_pools
     import native_guids
+    import native_techno_data
     import native_inheritance
     import native_mainopt_data
     import native_network_ports
@@ -523,6 +524,7 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_rules_data
     import native_readonly_literals
     import native_scalar_data
+    import native_serial_data
     import native_shared_globals
     import native_table_order
     import native_startup_storage
@@ -535,6 +537,7 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_ccini_data.stage(objects, out, placement)
     objects = native_guids.stage(objects, out)
     objects = native_scalar_data.stage(objects, out)
+    objects = native_techno_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
     objects = native_astar_data.stage(objects, out)
     objects = native_mainopt_data.stage(objects, out)
@@ -542,6 +545,8 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_overlay_data.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
+    if read_retail:
+        objects = native_serial_data.stage(objects, out, read_retail)
     objects = native_empty_strings.stage(objects, out, placement, read_retail)
     rows = project_rows()
     objects = winasm_order.stage(objects, objdir, out, rows)
