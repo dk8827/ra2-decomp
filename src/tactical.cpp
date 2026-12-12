@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "fastmath.h"
 #include "geometry.h"
 #include "tactical.h"
 #include "_alpha.h"
@@ -71,7 +72,6 @@
 #include "zbuffer.h"
 #include "ramp.hh"
 #include "scrspeed.hh"
-#include "fastmath.h"
 #include "goptions.h"
 #include "suprtype.h"
 #include <wchar.h>

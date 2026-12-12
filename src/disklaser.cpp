@@ -9,7 +9,6 @@
 #include "weapon.h"
 #include "geometry.h"
 #include <math.h>
-#include "vector.h"
 #include "disklaser.h"
 #include "crc.h"
 #include "face.h"
@@ -46,8 +45,6 @@
 // _$E45
 extern const CLSID CLSID_DiskLaserClass;
 extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
-#include "weapon.h"
-#include "geometry.h"
 
 // SYNTHETIC: GAMEMD 0x004A6C70 SYMBOL
 // _$E71

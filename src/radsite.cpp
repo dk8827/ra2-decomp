@@ -5,9 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "_rules.h"
-#include "radsite.h"
 #include "geometry.h"
+#include "radsite.h"
+#include "_rules.h"
 #include "cell.h"
 #include "crc.h"
 #include "map.h"
@@ -18,31 +18,31 @@
 #include <cstring>
 
 // SYNTHETIC: GAMEMD 0x0065AF50 SYMBOL
-// _$E4
+// _$E2
 // SYNTHETIC: GAMEMD 0x0065AF80 SYMBOL
-// _$E7
+// _$E5
 // SYNTHETIC: GAMEMD 0x0065AFA0 SYMBOL
-// _$E10
+// _$E8
 // SYNTHETIC: GAMEMD 0x0065AFC0 SYMBOL
-// _$E13
+// _$E11
 // SYNTHETIC: GAMEMD 0x0065AFE0 SYMBOL
-// _$E16
+// _$E14
 // SYNTHETIC: GAMEMD 0x0065B000 SYMBOL
-// _$E19
+// _$E17
 // SYNTHETIC: GAMEMD 0x0065B020 SYMBOL
-// _$E22
+// _$E20
 // SYNTHETIC: GAMEMD 0x0065B060 SYMBOL
-// _$E25
+// _$E23
 // SYNTHETIC: GAMEMD 0x0065B090 SYMBOL
-// _$E28
+// _$E26
 // SYNTHETIC: GAMEMD 0x0065B0C0 SYMBOL
-// _$E31
+// _$E29
 // SYNTHETIC: GAMEMD 0x0065B0F0 SYMBOL
-// _$E34
+// _$E32
 // SYNTHETIC: GAMEMD 0x0065B100 SYMBOL
-// _$E37
+// _$E35
 // SYNTHETIC: GAMEMD 0x0065B120 SYMBOL
-// _$E40
+// _$E38
 // SYNTHETIC: GAMEMD 0x0065B140 SYMBOL
 // _$E43
 
