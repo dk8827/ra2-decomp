@@ -1170,6 +1170,7 @@ address,name,symbol,evidence
 0x0076D4D0,WorldDominationTour::Selection::Do_Target_Anim,?Do_Target_Anim@Selection@WorldDominationTour@@QAEXABV?$rc_ptr@VState@WorldDominationTour@@@@_N1@Z,Matched Selection::Do_Target_Selection (0x0076E2F0) and Present_Ticks (0x0076E4F0) call this existing declared member at native operand offsets +0x118 and +0x17C; both REL32 destinations are 0x0076D4D0. Name binding only; the body is not claimed matched.
 0x007ED790,MapGeneratorClass::Get_Angle_Score::_random_weight,_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@@QAENABVCell@@0N@Z@4NB,Random-score weight read by Get_Angle_Score at 0x005A1190 + 0xBC.
 0x007ED798,MapGeneratorClass::Get_Angle_Score::_angle_weight,_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@@QAENABVCell@@0N@Z@4NB,Angle-difference weight read by Get_Angle_Score at 0x005A1190 + 0xC2.
+0x007ED7B0,MapGeneratorClass::Create_Tiberium::_distance_scale,src/mapgen.cpp::_?_distance_scale@?CH@??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4NB,The 8-byte Tiberian Sun local constant matches the double read at 0x005A23A0 + 0x45D.
 0x00818858,_GUID_0000010c_0000_0000_c000_000000000046,,IPersist IID: native 16 bytes 0c01000000000000c000000000000046 agree with 24 annotated COFF references in 11 modules.
 0x0088746C,VoxelLightAngle,?VoxelLightAngle@@3MA,Set_Voxel_Light_Angle at 0x00754C00 + 0x13.
 0x00B43188,SlopeQuaternions,?SlopeQuaternions@@3PAVQuaternion@@A,Get_Slope_Transition_Matrix at 0x00755A40 + 0x20; Get_Slope_Transition_Matrix at 0x00755A40 + 0x2A.
@@ -5804,6 +5805,7 @@ address,name,symbol,evidence
 0x00B0CEA0,PIXELS_PER_LEPTON,src/tactical.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/tactical.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0CD90,CELL_SLOPE_ANGLE,src/tactical.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/tactical.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0CE20,CELL_DIAG_SLOPE_ANGLE,src/tactical.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/tactical.cpp initializes it; 1 reference in 1 matched function agrees
+0x007F4190,Pick_Scan_Distance::scan_cells,src/tactical.cpp::_?scan_cells@?1??Pick_Scan_Distance@@YIHH@Z@4HB,The CodeView object places 6 between ONE_RAD and Cell_Shadow::_shadow. The 276 bytes starting at 0x007F4180 match RA2 1.006 at 0x007AC3A8. Both picking paths scan six diagonal cells.
 0x007F4194,Tactical::Cell_Shadow::_shadow,src/tactical.cpp::_?_shadow@?1??Cell_Shadow@Tactical@@QAEHABVCell@@_N@Z@4QBDB,Its 256 initial bytes in src/tactical.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007F43B8,ISO_TILE_SIZE,src/taction.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/taction.cpp equal the exe's here; src/taction.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00B0E6C0,PIXELS_PER_LEPTON,src/taction.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/taction.cpp initializes it; 1 reference in 1 matched function agrees
@@ -6805,3 +6807,13 @@ address,name,symbol,evidence
 0x0084A1D8,g_BuddyColumns[5],?DAT_0084A1D8@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the ping cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 5 at 0x007FD31C.
 0x00B765F0,g_BuddyNameWidth,?DAT_00B765F0@@3HA,The initializer stores g_BuddyColumns[1] - g_BuddyColumns[0] - 4 through operand 0x0077CE21. Buddy_Dialog_Proc reads the width at operand 0x0079E64A. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyNameWidth for this column.
 0x00B73E3C,g_BuddyStatusWidth,?DAT_00B73E3C@@3HA,The initializer stores g_BuddyColumns[5] - g_BuddyColumns[4] - 4 through operand 0x0077CE41. Buddy_Dialog_Proc reads the width at operand 0x0079E699. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyStatusWidth for this column.
+0x008A0DF0,Game::bDirect3DIsUseable,?bDirect3DIsUseable@Game@@3_NA,GScreenClass::Blit_Display tests this flag at 0x004F45B1 before BeginScene. The startup fallback clears it at 0x006BDD9A and 0x006BDE39.
+0x008A0DF4,Direct3D2Object,?DAT_008A0DF4@@3PAUIDirect3D2@@A,QueryInterface for IID_IDirect3D2 writes this pointer via 0x004C1624. CreateDevice uses it at 0x004C16B8.
+0x008A0DF8,Direct3DDevice,?DAT_008A0DF8@@3PAUIDirect3DDevice2@@A,CreateDevice for IID_IDirect3DHALDevice uses this output slot at 0x004C16BE. Blit_Display calls BeginScene and EndScene through it at 0x004F45D1 and 0x004F4744.
+0x008A0DFC,Direct3DViewport,?DAT_008A0DFC@@3PAUIDirect3DViewport2@@A,CreateViewport uses this output slot at 0x004C16F7. AddViewport and SetCurrentViewport read it at 0x004C1710 and 0x004C17B7.
+0x008A0E00,DirectDraw2Object,?DAT_008A0E00@@3PAUIDirectDraw2@@A,QueryInterface for IID_IDirectDraw2 uses this output slot at 0x004C160E. The IID_IDirect3D2 query uses it at 0x004C161F.
+0x008A0E04,RadialTexture,?DAT_008A0E04@@3PAVTexture3D@@A,Setup at 0x004C16A0 builds the 256 by 256 radial intensity texture and uploads its pixels via 0x004C18E7. Texture3DCache::Flush reads it at 0x004A370B.
+0x008A0E08,Direct3DZBuffer,?DAT_008A0E08@@3PAVTexture3D@@A,Setup at 0x004C16A0 stores a type 1 Texture3D at 0x004C1950. Its constructor requests a 16-bit Z buffer. Texture3DCache::Flush attaches its surface via 0x004A36D8.
+0x008A0E0C,OverrideTexture,?DAT_008A0E0C@@3PAVTexture3D@@A,Texture3DCache::Flush selects this optional texture at 0x004A3716 in preference to the radial texture. Blit_Display checks it at 0x004F45F9 and 0x004F4611.
+0x008A0E10,TextureCache,?DAT_008A0E10@@3PAVTexture3DCache@@A,Setup stores the new Texture3DCache at 0x004C1983. Blit_Display adds two triangles via 0x004F4710 and 0x004F4720 then flushes via 0x004F4739.
+0x00A9FA94,SuppressVisibleSurfaceUpdate,?DAT_00A9FA94@@3_NA,The time warp render sets and clears this flag at 0x0053B666 and 0x0053B685 around Map.Render. Blit_Display tests it at 0x004F474F before Update_Visible_Surface.
