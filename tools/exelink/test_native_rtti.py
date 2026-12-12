@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_rtti import READONLY_RUNS, descriptors, readonly_order, verified_order
+from native_rtti import COMPILED_ENDS, RUNS, READONLY_RUNS, descriptors, readonly_order, session_prefix, verified_order
 
 
 class NativeRTTITests(unittest.TestCase):
@@ -29,6 +29,47 @@ class NativeRTTITests(unittest.TestCase):
         self.assertEqual(verified_order(*args), [])
         self.assertEqual(verified_order(*args, compiled_ends=(start + 32,)), [])
         self.assertEqual(verified_order(*args, compiled_ends=(start + 40,)), [2, 1])
+
+    def test_session_vector_pairs_precede_record_filename(self):
+        start = 0x83ED60
+        pointer = bytes.fromhex("34128000")
+        names = [".?AV?$" + container + "@" + element + "@@@@"
+                 for element in ("PAVPhoneEntryClass", "PAVMultiMission", "PAUGlobalPacketType")
+                 for container in ("VectorClass", "DynamicVectorClass")]
+        retail = bytearray()
+        for name in names:
+            retail.extend(bytes(-len(retail) % 8))
+            retail.extend(pointer + bytes(4) + name.encode() + b"\0")
+        retail.extend(bytes(3) + b"RECORD.BIN\0")
+        prefix = b"TXT_CWAIT_STAR70" + bytes(4) + b"P\0\0\0T\0\0\0"
+
+        def read(va, size):
+            if va < start:
+                return prefix[va - start:][:size]
+            return retail[va - start:va - start + size]
+
+        def order(indices, filename=b"RECORD.BIN\0", earlier=None):
+            writer = ObjectWriter()
+            for label in ("TXT_CWAIT_STAR70", "P", "T"):
+                writer.sections.append((".data", 0xC0300040, label.encode() + b"\0", ["??_C@" + label], True, []))
+            for index in indices:
+                name = names[index]
+                writer.sections.append((".data", 0xC0400040, bytes(8) + name.encode() + b"\0",
+                                        ["??_R0" + name[1:] + "@8"], True,
+                                        [(0, "??_7type_info@@6B@", REL_DIR32)]))
+            writer.sections.append((".data", 0xC0300040, filename, ["??_C@record"], True, []))
+            raw = writer.build()
+            obj = CoffObject(raw)
+            return session_prefix(raw, obj, descriptors(raw, obj), earlier or {}, read)
+
+        cv = [0, 1, 4, 5, 2, 3]
+        self.assertEqual(order(cv), [4, 5, 8, 9, 6, 7])
+        self.assertEqual(order([2, 3, 0, 1, 4, 5]), [6, 7, 4, 5, 8, 9])
+        self.assertEqual(order(range(6)), [])
+        self.assertEqual(order(cv, b"OTHER.BIN\0"), [])
+        self.assertEqual(order(cv, earlier={"??_R0" + names[0][1:] + "@8": b""}), [])
+        retail[-14] = 1
+        self.assertEqual(order(cv), [])
 
     def test_readonly_run_preserves_its_four_byte_boundary(self):
         owner = "multiplayer.obj"
@@ -70,3 +111,30 @@ class NativeRTTITests(unittest.TestCase):
             self.assertEqual(readonly_order(raw, obj, placement, {first: b""}, read, owner), [])
             placement["symbols"][1] = (".rdata", start + 4, 8, second, "rtti", "other.obj")
             self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
+
+    def test_waypoint_path_follows_the_two_vectors(self):
+        start, end = RUNS["waypoint.obj"]
+        self.assertEqual((start, end), (0x847F48, 0x847FD0))
+        pointer = bytes.fromhex("34128000")
+        names = [".?AV?$VectorClass@VWaypointClass@@@@",
+                 ".?AV?$DynamicVectorClass@VWaypointClass@@@@",
+                 ".?AVWaypointPathClass@@"]
+        retail = bytearray()
+        for name in names:
+            retail.extend(bytes(-len(retail) % 8))
+            retail.extend(pointer + bytes(4) + name.encode() + b"\0")
+        self.assertEqual(start + len(retail), end)
+        read = lambda va, size: retail[va - start:va - start + size]
+        writer = ObjectWriter()
+        for name in (names[2], names[0], names[1]):
+            writer.sections.append((".data", 0xC0400040, bytes(8) + name.encode() + b"\0",
+                                    ["??_R0" + name[1:] + "@8"], True,
+                                    [(0, "??_7type_info@@6B@", REL_DIR32)]))
+        raw = writer.build()
+        obj = CoffObject(raw)
+        args = (raw, obj, descriptors(raw, obj), {}, start, end, read)
+        self.assertEqual(verified_order(*args), [])
+        ends = COMPILED_ENDS["waypoint.obj"]
+        self.assertEqual(verified_order(*args, compiled_ends=ends), [2, 3, 1])
+        retail[45] = 1
+        self.assertEqual(verified_order(*args, compiled_ends=ends), [])

@@ -95,6 +95,7 @@ RUNS = {
     "slavemanager.obj": (0x0083FC98, 0x0083FDB7),
     "spawnmanager.obj": (0x008400A8, 0x008401C7),
     "swizzle.obj": (0x00842718, 0x008427CA),
+    "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
     "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
@@ -138,6 +139,7 @@ COMPILED_ENDS = {
     "mapgen.obj": (0x0082C010,),
     "multiplayer.obj": (0x00830BCC, 0x00830BCD, 0x00830BCE, 0x00830BD0),
     "netshare.obj": (0x00831A2D,),
+    "waypoint.obj": (0x00847FCC,),
     "rules.obj": (0x0083A0BF,),
     "session.obj": (0x0083F604,),
 }
@@ -240,6 +242,30 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
             return []
     return numbers
 
+
+
+def session_prefix(raw, obj, found, earlier, read_retail):
+    """Verify the PhoneEntry, MultiMission and GlobalPacket vector pairs."""
+    # CodeView ends the run with DynamicVector<MultiMission *> instead of
+    # DynamicVector<GlobalPacketType *>. The intervening alignment places RECORD.BIN
+    # four bytes later. The normal build already has the CD extent.
+    group = verified_order(raw, obj, found, earlier, 0x0083ED60, 0x0083EEA9,
+                           read_retail, compiled_ends=(0x0083EEAD,))
+    if len(group) != 6 or read_retail(0x0083EEA9, 14) != bytes(3) + b"RECORD.BIN\0":
+        return []
+    if read_retail(0x0083ED44, 28) != b"TXT_CWAIT_STAR70" + bytes(4) + b"P\0\0\0T\0\0\0":
+        return []
+    folded = {s.number for name, s in found.items() if earlier.get(name) == s.data}
+    preceding = [s.data for s in obj.sections[:min(group) - 1]
+                 if s.name == ".data" and s.data and s.number not in folded]
+    if preceding[-3:] != [b"TXT_CWAIT_STAR70\0", b"P\0", b"T\0"]:
+        return []
+    following = next((s for s in obj.sections[max(group):]
+                      if s.name == ".data" and s.data and s.number not in folded), None)
+    if (following is None or following.relocs or following.data != b"RECORD.BIN\0"
+            or section_alignment(raw, following.number) != 4):
+        return []
+    return group
 
 
 def next_descriptor_alignment(path, earlier):
@@ -377,6 +403,10 @@ def stage(objects, out, placement=None):
                     # The strings between the two runs are separate contributions.
                     prefix = verified_order(raw, obj, found, earlier, 0x0082DB18, 0x0082DC15,
                                             retail.fill, compiled_ends=(0x0082DC12,))
+                    if prefix:
+                        groups.append(prefix)
+                if path.name == "session.obj":
+                    prefix = session_prefix(raw, obj, found, earlier, retail.fill)
                     if prefix:
                         groups.append(prefix)
                 if groups:
