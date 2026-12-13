@@ -18,7 +18,6 @@ READONLY_RUNS = {
     "_astar2.obj": (0x007FA5F0, 0x007FA71C, 0x007FA720, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
     "base.obj": (0x007FBD60, 0x007FBED4, 0x007FBED8, 8),
-    "brain.obj": (0x007FC108, 0x007FC244, 0x007FC248, 8),
     "building.obj": (0x007FC248, 0x007FC56C, 0x007FC570, 8),
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
