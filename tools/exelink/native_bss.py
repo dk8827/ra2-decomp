@@ -987,10 +987,11 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             target.write_bytes(reordered)
             path = target
         staged.append(path)
+    # Reject unmatched extent changes before trying the in-place group order.
+    staged = paired_extents(objects, staged, out / "retail-bss")
     staged = native_bss_groups.stage(staged, out, by_owner)
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
-    staged = paired_extents(objects, staged, out / "retail-bss")
     staged = order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
     # Keyboard is a data-only object. Verify its order only after that pass.
     return stage_keyboard_span(staged, out, by_owner)
