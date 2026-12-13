@@ -14,7 +14,6 @@ from native_comdats import code_signature, reorder
 # Complete spans of type descriptors in the CD link. Some runs are already
 # ordered in one compiler profile and need no staging there.
 READONLY_RUNS = {
-    "audbag.obj": (0x007FA4B0, 0x007FA5A4, 0x007FA5A8, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
     "building.obj": (0x007FC248, 0x007FC56C, 0x007FC570, 8),
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
@@ -44,7 +43,6 @@ READONLY_RUNS = {
 
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
-    "audbag.obj": (0x00815DE0, 0x00815E72),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
     "house.obj": (0x00824418, 0x00824714),
@@ -265,15 +263,12 @@ def readonly_symbols(obj):
 def readonly_order(raw, obj, placement, earlier, read_retail, owner):
     """Verify one complete RTTI run and the identity of every pointer."""
     start, end, following, following_alignment = READONLY_RUNS[owner]
-    # The pinned placement uses AnimType's copy of the file classes. In link
-    # order AudBag supplies their first definitions.
-    placement_owner = "animtype.obj" if owner == "audbag.obj" else owner
     selected = []
     anchors = defaultdict(set)
     for section, va, size, name, kind, compiled_in in placement["symbols"]:
         anchors[name].add(va)
         if section == ".rdata" and start <= va < end:
-            if kind != "rtti" or compiled_in != placement_owner:
+            if kind != "rtti" or compiled_in != owner:
                 return []
             selected.append((va, size, name))
     if not selected:
